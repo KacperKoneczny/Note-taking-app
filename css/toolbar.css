@@ -37,6 +37,7 @@
   min-width: 0;
   display: flex;
   justify-content: center;
+  overflow: hidden; /* when there's no room left, hide the name completely instead of showing a sliver */
 }
 
 .toolbar-group {
@@ -165,6 +166,20 @@
 /* Hide the title on narrower windows to make room for the buttons and the page name */
 @media (max-width: 1600px) {
   .app-title {
+    display: none;
+  }
+}
+
+/* On even narrower windows, the ✎ Draw and ⊞ Table buttons only show their
+   icon (hover for the name) and the spacing is a little tighter, so
+   everything still fits at 1280 px wide while the table buttons are showing */
+@media (max-width: 1400px) {
+  #toolbar {
+    gap: 6px;
+    padding: 0 10px;
+  }
+
+  .button-label {
     display: none;
   }
 }

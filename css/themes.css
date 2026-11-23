@@ -27,7 +27,8 @@
   --popover-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
 
   /* Named colors for text. Each name needs a shade here AND in light mode below.
-     To add a color, also add its name to COLOR_NAMES in js/colors.js. */
+     To add a color, also add its name to COLOR_NAMES in js/colors.js,
+     and give it a --highlight- and --pen- shade too. */
   --text-red: #ff7b72;
   --text-orange: #ffa657;
   --text-yellow: #f2cc60;
@@ -42,6 +43,15 @@
   --highlight-green: rgba(126, 231, 135, 0.3);
   --highlight-blue: rgba(121, 192, 255, 0.3);
   --highlight-purple: rgba(210, 168, 255, 0.35);
+
+  /* Named colors for drawing (see js/drawing.js). "default" is white in dark mode, black in light mode. */
+  --pen-default: #ececec;
+  --pen-red: #ff7b72;
+  --pen-orange: #ffa657;
+  --pen-yellow: #f2cc60;
+  --pen-green: #7ee787;
+  --pen-blue: #79c0ff;
+  --pen-purple: #d2a8ff;
 
   --toolbar-height: 44px;
   --sidebar-width: 220px;
@@ -84,4 +94,12 @@
   --highlight-green: #d2f5d6;
   --highlight-blue: #d6eaff;
   --highlight-purple: #eadcff;
+
+  --pen-default: #1f1f1f;
+  --pen-red: #cf222e;
+  --pen-orange: #bc4c00;
+  --pen-yellow: #9a6700;
+  --pen-green: #1a7f37;
+  --pen-blue: #0969da;
+  --pen-purple: #8250df;
 }

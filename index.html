@@ -14,12 +14,28 @@
   <link rel="stylesheet" href="css/canvas.css">
   <link rel="stylesheet" href="css/textboxes.css">
   <link rel="stylesheet" href="css/formatting.css">
+  <link rel="stylesheet" href="css/drawing.css">
 </head>
 <body>
   <!-- Fixed bar across the top -->
   <header id="toolbar">
     <button type="button" id="sidebar-toggle" title="Hide pages" aria-controls="sidebar" aria-expanded="true">☰</button>
     <span class="app-title">Freeform Notes</span>
+
+    <!-- Draw mode on/off (D key, see js/drawing.js). On narrow windows only the ✎ shows. -->
+    <button type="button" id="draw-toggle" title="Draw (D)" aria-pressed="false">✎<span class="button-label"> Draw</span></button>
+    <span class="toolbar-divider"></span>
+
+    <!-- Pen tools: only shown in Draw mode, in place of the formatting buttons.
+         The color and size buttons are added by js/drawing.js. -->
+    <div class="toolbar-group" id="draw-tools" aria-label="Pen tools">
+      <button type="button" data-tool="pen" title="Pen">Pen</button>
+      <button type="button" data-tool="eraser" title="Eraser: drag across a line to remove it">Eraser</button>
+      <span class="toolbar-divider"></span>
+      <div class="pen-colors" id="pen-colors"></div>
+      <span class="toolbar-divider"></span>
+      <div class="pen-sizes" id="pen-sizes"></div>
+    </div>
 
     <!-- Formatting: works on the text box you're typing in, greyed out otherwise.
          data-action names are wired up in js/toolbar.js. -->
@@ -69,7 +85,7 @@
       <span class="toolbar-divider"></span>
 
       <div class="popover-anchor">
-        <button type="button" data-popover="table-menu" title="Insert table">⊞ Table</button>
+        <button type="button" data-popover="table-menu" title="Insert table">⊞<span class="button-label"> Table</span></button>
         <div class="popover" id="table-menu" hidden></div>
       </div>
     </div>
@@ -109,10 +125,14 @@
     <ul id="page-list"></ul>
   </aside>
 
-  <!-- The visible area. Everything you write lives inside #world,
-       which gets moved and scaled when you pan and zoom (see js/canvas.js). -->
+  <!-- The visible area. Everything you write and draw lives inside #world,
+       which gets moved and scaled when you pan and zoom (see js/canvas.js).
+       Text boxes are added by js/textboxes.js. Lines you draw go in
+       #drawing-layer, which sits on top of the text (see js/drawing.js). -->
   <main id="viewport">
-    <div id="world"></div>
+    <div id="world">
+      <svg id="drawing-layer" aria-hidden="true"></svg>
+    </div>
   </main>
 
   <script type="module" src="js/app.js"></script>

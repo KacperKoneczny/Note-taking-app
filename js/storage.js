@@ -33,7 +33,7 @@ export function createEmptyPage(name = DEFAULT_PAGE_NAME) {
     name,
     view: { x: 0, y: 0, zoom: 1 }, // where you were panned and zoomed to
     textBoxes: [],                 // { id, x, y, width, html }
-    strokes: [],                   // drawings (added in Phase 4)
+    strokes: [],                   // lines you drew: { id, color, size, points } (see drawing.js)
   };
 }
 

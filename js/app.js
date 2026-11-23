@@ -5,6 +5,8 @@
  *   pages.js      the pages sidebar and the page name in the toolbar
  *   canvas.js     panning and zooming
  *   textboxes.js  the boxes you type in
+ *   drawing.js    Draw mode: the pen and the eraser
+ *   history.js    undo and redo (Cmd+Z, Cmd+Shift+Z) for drawing
  *   toolbar.js    formatting buttons and shortcuts, using:
  *     editing.js    shared helpers
  *     colors.js     text colors and highlights
@@ -18,6 +20,8 @@ import { loadStartupPage, savePage, rememberOpenPage } from './storage.js';
 import { setupPages } from './pages.js';
 import { setupCanvas } from './canvas.js';
 import { setupTextBoxes } from './textboxes.js';
+import { setupDrawing } from './drawing.js';
+import { setupHistory } from './history.js';
 import { setupToolbar } from './toolbar.js';
 import { setupColors } from './colors.js';
 import { setupLists } from './lists.js';
@@ -108,11 +112,31 @@ const canvas = setupCanvas({
   world,
   view: page.view, // canvas.js updates this object in place when you pan or zoom
   isTyping,
+  isDrawMode: () => drawing.isActive(),
   onViewChange: () => {
     updateZoomLabel();
     scheduleSave();
   },
   onEmptyClick: (x, y) => textBoxes.createAt(x, y),
+});
+
+const undoHistory = setupHistory({
+  isTyping,
+  beforeUndo: () => drawing.finishGesture(), // finish a line you're still drawing, so undo takes back that line
+  onChange: scheduleSave,
+});
+
+const drawing = setupDrawing({
+  viewport,
+  layer: document.getElementById('drawing-layer'),
+  toggleButton: document.getElementById('draw-toggle'),
+  tools: document.getElementById('draw-tools'),
+  page,
+  screenToWorld: canvas.screenToWorld,
+  getZoom: () => page.view.zoom,
+  isTyping,
+  onChange: scheduleSave,
+  recordUndo: undoHistory.record,
 });
 
 updateZoomLabel();
@@ -129,6 +153,8 @@ function showPage(newPage) {
   page = newPage;
   rememberOpenPage(page.id);
   textBoxes.showPage(page);
+  drawing.showPage(page);
+  undoHistory.clear(); // undo only works on the page you can see
   canvas.setView(page.view);
   updateZoomLabel();
 }

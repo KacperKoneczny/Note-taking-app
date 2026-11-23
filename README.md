@@ -26,6 +26,25 @@ Always use the same browser and the same address (usually `http://127.0.0.1:3000
 
 Pasted text is pasted as plain text, so it matches your other notes.
 
+### Drawing
+
+| Action | How |
+|---|---|
+| Turn Draw mode on / off | **✎ Draw** at the top left, or press D (when you're not typing). Escape also turns it off. |
+| Draw | Drag anywhere, even over text. A click leaves a dot. |
+| Pen color | The round color buttons. The first one is white in dark mode and black in light mode. |
+| Line thickness | The three dot buttons: thin, medium, thick |
+| Erase | **Eraser**, then drag across a line to remove the whole line. Picking a color or thickness switches back to the pen. |
+| Pan while drawing | Space+drag, middle-button drag or the mouse wheel. Cmd+wheel still zooms. |
+| Undo a line or an eraser drag | Cmd+Z on a Mac, Ctrl+Z on Windows. Works with Draw mode on or off, as long as you're not typing in a text box. |
+| Redo | Cmd+Shift+Z on a Mac, Ctrl+Shift+Z or Ctrl+Y on Windows |
+
+One eraser drag is one undo step, however many lines it removed, and undo puts them back exactly where they were. You can undo the last 100 changes on the page you're looking at. Opening another page or reloading clears the undo history (your lines stay). Inside a text box, Cmd+Z undoes your typing as usual. To undo typing in a box you've clicked out of, click back into it first.
+
+While Draw mode is on, the pen tools replace the formatting buttons in the toolbar, and clicking doesn't make a text box. Lines sit on top of the text, pan and zoom with it, and change shade when you switch between dark and light mode. Draw mode, the pen color and the thickness aren't saved: the app always opens with Draw mode off, the first color and the medium thickness.
+
+On windows 1400 px wide or narrower, the ✎ Draw and ⊞ Table buttons only show their icon, so the toolbar still fits.
+
 ### Pages
 
 The sidebar on the left lists your pages. Each page has its own notes and remembers where you were panned and zoomed to.
@@ -76,9 +95,12 @@ The size box always shows the size of the text where the cursor is. Normal text 
 | `css/canvas.css` | The canvas you pan and zoom |
 | `css/textboxes.css` | Text boxes and their move and resize handles |
 | `css/formatting.css` | Headings, lists, checklists and tables inside text boxes |
+| `css/drawing.css` | Lines you draw, the pen tools in the toolbar, and the Draw mode cursors |
 | `js/app.js` | Starts the app, connects the other files, handles autosave |
 | `js/canvas.js` | Panning, zooming, and detecting clicks on empty space |
 | `js/textboxes.js` | Creating, editing, moving, resizing and deleting text boxes, and swapping them when you open another page |
+| `js/drawing.js` | Draw mode: the pen, the eraser, the pen tools, and swapping lines when you open another page |
+| `js/history.js` | Undo and redo (Cmd+Z / Cmd+Shift+Z) for drawing |
 | `js/storage.js` | All saving and loading |
 | `js/pages.js` | The pages sidebar: opening, adding, renaming, reordering and deleting pages, plus the page name in the toolbar |
 | `js/toolbar.js` | Formatting buttons, pop-up menus and keyboard shortcuts |
@@ -94,7 +116,10 @@ The size box always shows the size of the text where the cursor is. Normal text 
 - **Colors and fonts:** the variables in `css/themes.css`. Dark mode is `:root`, light mode is `:root[data-theme="light"]`.
 - **Sidebar width:** `--sidebar-width` in `css/themes.css`. Its background is `--sidebar-bg` (one for each mode).
 - **Longest page name:** `MAX_NAME_LENGTH` in `js/pages.js`.
-- **Add a text/highlight color:** add its name to `COLOR_NAMES` in `js/colors.js`, then add `--text-<name>` and `--highlight-<name>` to both modes in `css/themes.css`.
+- **Add a color:** add its name to `COLOR_NAMES` in `js/colors.js`, then add `--text-<name>`, `--highlight-<name>` and `--pen-<name>` to both modes in `css/themes.css`. Text, highlights and the pen all use the same list.
+- **Pen colors:** the `--pen-...` variables in `css/themes.css`. `--pen-default` is the first color button.
+- **Line thicknesses, eraser size, line smoothing:** `PEN_SIZES`, `DEFAULT_SIZE`, `ERASER_RADIUS`, `SMOOTHING` and `MIN_POINT_GAP` at the top of `js/drawing.js`.
+- **How many changes you can undo:** `MAX_STEPS` at the top of `js/history.js`.
 - **Keyboard shortcuts:** `SHORTCUTS` in `js/toolbar.js`.
 - **Largest table in the picker:** `MAX_TABLE_ROWS` and `MAX_TABLE_COLUMNS` in `js/tables.js`.
 - **Smallest and largest text size:** `MIN_TEXT_SIZE` and `MAX_TEXT_SIZE` in `js/textsize.js`.
@@ -108,7 +133,7 @@ The size box always shows the size of the text where the cursor is. Normal text 
 Notes are saved in the browser's localStorage, about half a second after each change, and right away when you switch pages:
 
 - `freeform-notes:pages` is the list of pages in the sidebar, in your order.
-- `freeform-notes:page:<id>` holds one page as JSON.
+- `freeform-notes:page:<id>` holds one page as JSON: its text boxes, the lines you drew, and where you were panned and zoomed to.
 - `freeform-notes:last-page` remembers which page was open, so it opens again next time.
 
 Notes saved before the sidebar existed show up in the list automatically.
@@ -122,5 +147,5 @@ To look at the saved data, open the browser's developer tools and go to Applicat
 1. ✅ Canvas and text boxes: dark background, pan and zoom, create/move/resize/delete boxes, autosave
 2. ✅ Dark/light mode switch and formatting toolbar: bold, italic, underline, strikethrough, headings, lists, checklists, text color, highlight, tables
 3. ✅ Pages sidebar: multiple note pages you can create, rename, reorder, delete and switch between
-4. Drawing: pen with color and size, eraser
-5. Export and polish: PDF export, JSON export/import, undo/redo, "jump back to my notes" button
+4. ✅ Drawing: Draw mode with a pen in several colors and thicknesses, and an eraser
+5. Export and polish: PDF export, JSON export/import, undo/redo for text boxes (drawing already has it), "jump back to my notes" button

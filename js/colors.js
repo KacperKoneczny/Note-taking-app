@@ -7,8 +7,9 @@
  * and css/themes.css gives --text-red one shade in dark mode and another in
  * light mode, so notes stay readable in both.
  *
- * To add a color: add its name to COLOR_NAMES, then add --text-<name> and
- * --highlight-<name> to BOTH themes in css/themes.css.
+ * To add a color: add its name to COLOR_NAMES, then add --text-<name>,
+ * --highlight-<name> and --pen-<name> to BOTH themes in css/themes.css.
+ * The pen (js/drawing.js) uses the same list of names.
  */
 
 import { getActiveContent, notifyChanged } from './editing.js';

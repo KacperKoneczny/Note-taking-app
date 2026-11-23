@@ -14,6 +14,9 @@
  *   Space + drag          pan from anywhere, even over a text box
  *   Middle-button drag    pan from anywhere
  *   Click empty space     calls onEmptyClick, which creates a text box
+ *
+ * In Draw mode (isDrawMode returns true), dragging and clicking are left to
+ * drawing.js. The wheel, Space + drag and middle-button drag still pan.
  */
 
 const MIN_ZOOM = 0.1;
@@ -22,7 +25,9 @@ const ZOOM_STEP = 1.2;          // how much the + and − buttons zoom by
 const WHEEL_ZOOM_SPEED = 0.01;  // higher = faster Cmd+wheel zooming
 const CLICK_TOLERANCE = 4;      // pixels the mouse can move before a click counts as a drag
 
-export function setupCanvas({ viewport, world, view: firstView, isTyping, onViewChange, onEmptyClick }) {
+export function setupCanvas({
+  viewport, world, view: firstView, isTyping, isDrawMode, onViewChange, onEmptyClick,
+}) {
   let view = firstView; // the open page's view. Replaced by setView when you open another page.
   let spaceHeld = false;
   let pan = null; // details of the drag in progress, or null when not dragging
@@ -109,7 +114,8 @@ export function setupCanvas({ viewport, world, view: firstView, isTyping, onView
   // ---------- Dragging to pan ----------
 
   // These listeners use the capture phase, so they run before the text boxes
-  // see the event. That lets Space+drag and middle-drag pan even over a box.
+  // (and drawing.js) see the event. That lets Space+drag and middle-drag pan
+  // even over a box, and stops drawing.js from also drawing a line.
   viewport.addEventListener('pointerdown', (event) => {
     if (wantsPanAnywhere(event)) {
       event.preventDefault();
@@ -118,7 +124,7 @@ export function setupCanvas({ viewport, world, view: firstView, isTyping, onView
       return;
     }
     const onEmptySpace = !event.target.closest('.note');
-    if (event.button === 0 && onEmptySpace) {
+    if (event.button === 0 && onEmptySpace && !isDrawMode()) {
       startPan(event, true);
     }
   }, { capture: true });
