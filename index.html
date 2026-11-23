@@ -14,6 +14,8 @@
   <link rel="stylesheet" href="css/textboxes.css">
   <link rel="stylesheet" href="css/formatting.css">
   <link rel="stylesheet" href="css/drawing.css">
+  <link rel="stylesheet" href="css/export.css">
+  <link rel="stylesheet" href="css/print.css">
 </head>
 <body>
   <header id="toolbar">
@@ -91,14 +93,13 @@
       <button type="button" data-action="deleteTable" title="Delete the whole table">✕ Table</button>
     </div>
 
-    <div class="page-name-area">
-      <span id="page-name"></span>
-    </div>
+    <div class="toolbar-spacer"></div>
 
     <div class="toolbar-group" aria-label="Zoom">
       <button type="button" id="zoom-out" title="Zoom out">−</button>
       <button type="button" id="zoom-reset" title="Reset zoom to 100%">100%</button>
       <button type="button" id="zoom-in" title="Zoom in">+</button>
+      <button type="button" id="zoom-fit" title="Jump back to my notes: fit everything on this page in the window">⛶</button>
     </div>
 
     <button type="button" id="theme-toggle" title="Switch to light mode">☀</button>
@@ -112,6 +113,13 @@
       <button type="button" id="new-page" title="Add an empty page at the bottom">+ New page</button>
     </div>
     <ul id="page-list"></ul>
+    <div class="sidebar-footer">
+      <p id="storage-warning" role="status" hidden></p>
+      <button type="button" id="export-pdf" title="Save this page as a PDF. In the print window, choose Save as PDF.">Export PDF</button>
+      <button type="button" id="export-json" title="Download this page as a .json backup file, which you can import again later">Export JSON</button>
+      <button type="button" id="import-json" title="Load a .json backup file as a new page">Import JSON</button>
+      <input type="file" id="import-file" accept=".json,application/json" hidden>
+    </div>
   </aside>
 
   <main id="viewport">

@@ -249,15 +249,23 @@ export function setupDrawing({
     return false;
   }
 
+  // Only for finished lines: a line still being drawn would keep its old bounds
   function boundsOf(stroke) {
     let box = bounds.get(stroke);
     if (!box) {
-      const xs = stroke.points.map((p) => p[0]);
-      const ys = stroke.points.map((p) => p[1]);
-      box = { left: Math.min(...xs), right: Math.max(...xs), top: Math.min(...ys), bottom: Math.max(...ys) };
+      box = pointsArea(stroke.points);
       bounds.set(stroke, box);
     }
     return box;
+  }
+
+  // In canvas pixels, including the line thickness
+  function areas() {
+    return page.strokes.map((stroke) => {
+      const box = pointsArea(stroke.points);
+      const half = stroke.size / 2;
+      return { left: box.left - half, top: box.top - half, right: box.right + half, bottom: box.bottom + half };
+    });
   }
 
   function removeStroke(stroke) {
@@ -290,7 +298,13 @@ export function setupDrawing({
     paths.get(stroke)?.setAttribute('d', pathData(stroke.points));
   }
 
-  return { showPage, isActive: () => active, finishGesture };
+  return { showPage, isActive: () => active, finishGesture, areas };
+}
+
+function pointsArea(points) {
+  const xs = points.map((p) => p[0]);
+  const ys = points.map((p) => p[1]);
+  return { left: Math.min(...xs), right: Math.max(...xs), top: Math.min(...ys), bottom: Math.max(...ys) };
 }
 
 // Curves through the middle of each pair of points instead of joining them

@@ -23,13 +23,9 @@
   font-size: 16px;
 }
 
-/* Fills the free space, which also pushes the zoom buttons to the right */
-.page-name-area {
+/* Fills the free space, which pushes the zoom buttons to the right */
+.toolbar-spacer {
   flex: 1;
-  min-width: 0;
-  display: flex;
-  justify-content: center;
-  overflow: hidden; /* when there's no room left, hide the name completely instead of showing a sliver */
 }
 
 .toolbar-group {
@@ -141,8 +137,13 @@
   outline-offset: -1px;
 }
 
+/* Long messages (an error, the storage warning) get cut short with "…" when the
+   toolbar is full. The whole message is in the tooltip. */
 #save-status {
   min-width: 60px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
   font-size: 13px;
   color: var(--muted);
   text-align: right;
@@ -151,12 +152,21 @@
 #save-status.error {
   color: var(--error);
 }
+#save-status.warning {
+  color: var(--warning);
+}
 
-/* Narrower windows hide the title, and then the button labels, so the toolbar
-   still fits at 1280 px wide while the table buttons are showing */
+/* Narrower windows hide the title, and then the button labels and tighten the
+   spacing, so the toolbar still fits at 1280 px wide while the table buttons are showing */
 @media (max-width: 1600px) {
   .app-title {
     display: none;
+  }
+}
+
+@media (max-width: 1440px) {
+  .toolbar-divider {
+    margin: 0 1px;
   }
 }
 
@@ -164,6 +174,10 @@
   #toolbar {
     gap: 6px;
     padding: 0 10px;
+  }
+
+  #toolbar button {
+    padding: 0 6px;
   }
 
   .button-label {

@@ -3,12 +3,12 @@ import {
   loadPageList, savePageList,
 } from './storage.js';
 
-const MAX_NAME_LENGTH = 100;
+export const MAX_NAME_LENGTH = 100;
 const DRAG_TOLERANCE = 4; // pixels the mouse can move before a click becomes a drag
 
 export function setupPages({
-  toggleButton, pageList, newPageButton, nameLabel,
-  getOpenPage, saveOpenPage, showPage, onSaveError,
+  toggleButton, pageList, newPageButton,
+  getOpenPage, saveOpenPage, showPage, onSaveError, onStorageChange,
 }) {
   const pages = loadPageList();
   let ignoreClick = false; // true for a moment after a drag, so letting go doesn't also open the page
@@ -27,7 +27,6 @@ export function setupPages({
     setSidebarOpen(document.body.classList.contains('sidebar-closed'));
   });
   newPageButton.addEventListener('click', addPage);
-  nameLabel.addEventListener('dblclick', () => editName(nameLabel, getOpenPage().id));
 
   function setSidebarOpen(open) {
     document.body.classList.toggle('sidebar-closed', !open);
@@ -58,7 +57,11 @@ export function setupPages({
     item.append(name, remove);
     showName(item, entry.name);
 
-    name.addEventListener('click', () => openPage(entry.id));
+    name.addEventListener('click', () => {
+      if (ignoreClick) return;
+      if (entry.id === getOpenPage().id) editName(name, entry.id);
+      else openPage(entry.id);
+    });
     name.addEventListener('dblclick', () => editName(name, entry.id));
     remove.addEventListener('click', () => removePage(entry.id));
     item.addEventListener('pointerdown', (event) => startReorder(event, item));
@@ -66,9 +69,7 @@ export function setupPages({
   }
 
   function showName(item, name) {
-    const button = item.querySelector('.page-item-name');
-    button.textContent = name;
-    button.title = `${name}\nClick to open, double-click to rename, drag to move`;
+    item.querySelector('.page-item-name').textContent = name;
   }
 
   function highlightOpenPage() {
@@ -76,11 +77,11 @@ export function setupPages({
     for (const item of pageList.children) {
       const isOpen = item.dataset.id === openId;
       item.classList.toggle('current', isOpen);
+      const name = findEntry(item.dataset.id)?.name ?? '';
+      item.querySelector('.page-item-name').title =
+        `${name}\n${isOpen ? 'Click to rename' : 'Click to open'}, drag to move`;
       if (isOpen) item.scrollIntoView({ block: 'nearest' });
     }
-    const name = findEntry(openId)?.name ?? getOpenPage().name;
-    nameLabel.textContent = name;
-    nameLabel.title = `${name} (double-click to rename)`;
   }
 
   function openPage(id) {
@@ -104,6 +105,24 @@ export function setupPages({
     showPage(makeNewPage());
     saveList();
     render();
+  }
+
+  // Unlike a new empty page, an imported page is only opened once it's saved,
+  // so its notes can't quietly go missing when storage is full
+  function addImportedPage(page) {
+    stopTyping();
+    if (!saveOpenPage()) return false;
+    try {
+      savePage(page);
+    } catch (err) {
+      console.error('The imported page could not be saved', err);
+      return false;
+    }
+    pages.push({ id: page.id, name: page.name });
+    showPage(page);
+    saveList();
+    render();
+    return true;
   }
 
   function makeNewPage() {
@@ -139,7 +158,7 @@ export function setupPages({
 
   function editName(label, id) {
     const entry = findEntry(id);
-    if (!entry) return;
+    if (!entry || label.hidden) return; // label.hidden: already renaming, for example the second click of a double-click
 
     const input = document.createElement('input');
     input.type = 'text';
@@ -168,6 +187,9 @@ export function setupPages({
       }
     });
     input.addEventListener('blur', () => finish(true));
+    // In the sidebar, the first click of a double-click already opened this field, and the
+    // second would select one word. Select the whole name, as double-click always did.
+    input.addEventListener('dblclick', () => input.select());
 
     label.hidden = true;
     label.after(input);
@@ -269,7 +291,10 @@ export function setupPages({
       console.error('The page list could not be saved', err);
       onSaveError();
     }
+    onStorageChange();
   }
+
+  return { addImportedPage };
 }
 
 // Finishes a rename, or lets an empty text box delete itself, before the page is saved

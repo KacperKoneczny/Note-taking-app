@@ -5,6 +5,10 @@ const PAGE_KEY_START = `${PREFIX}:page:`;
 
 const DEFAULT_PAGE_NAME = 'Untitled page';
 
+// Browsers give each site about 5 MB of localStorage, counted in characters.
+// The exact limit isn't something a page can ask for, so this is an estimate.
+const STORAGE_LIMIT_CHARS = 5_000_000;
+
 function pageKey(id) {
   return PAGE_KEY_START + id;
 }
@@ -114,6 +118,17 @@ export function loadStartupPage() {
     console.error('The new page could not be saved', err);
   }
   return page;
+}
+
+// 0 = empty, 1 = full. Counts everything this address keeps in localStorage,
+// because other sites served from the same address share the same space.
+export function storageUsed() {
+  let chars = 0;
+  for (let i = 0; i < localStorage.length; i++) {
+    const key = localStorage.key(i);
+    chars += key.length + (localStorage.getItem(key)?.length ?? 0);
+  }
+  return chars / STORAGE_LIMIT_CHARS;
 }
 
 export function rememberOpenPage(id) {

@@ -1,6 +1,6 @@
-import { loadStartupPage, savePage, rememberOpenPage } from './storage.js';
+import { loadStartupPage, savePage, rememberOpenPage, storageUsed } from './storage.js';
 import { setupPages } from './pages.js';
-import { setupCanvas } from './canvas.js';
+import { setupCanvas, areaAround } from './canvas.js';
 import { setupTextBoxes } from './textboxes.js';
 import { setupDrawing } from './drawing.js';
 import { setupHistory } from './history.js';
@@ -9,20 +9,24 @@ import { setupColors } from './colors.js';
 import { setupLists } from './lists.js';
 import { setupTables } from './tables.js';
 import { setupTheme } from './theme.js';
+import { setupExport } from './export.js';
 
 const SAVE_DELAY_MS = 500;
 const SAVE_ERROR = 'Not saved: browser storage is full or blocked';
+const STORAGE_WARNING_AT = 0.8; // warn once browser storage is this full (0 to 1)
 
 const viewport = document.getElementById('viewport');
 const world = document.getElementById('world');
 const toolbar = document.getElementById('toolbar');
 const zoomLabel = document.getElementById('zoom-reset');
 const saveStatus = document.getElementById('save-status');
+const storageWarning = document.getElementById('storage-warning');
 
 let page = loadStartupPage();
 rememberOpenPage(page.id);
 
 let saveTimer = null;
+let storagePercent = 0;
 
 function scheduleSave() {
   clearTimeout(saveTimer);
@@ -35,18 +39,39 @@ function saveNow() {
   saveTimer = null;
   try {
     savePage(page);
-    showStatus('Saved');
+    showSavedStatus('Saved');
     return true;
   } catch (err) {
     console.error('Save failed', err);
-    showStatus(SAVE_ERROR, true);
+    showStatus(SAVE_ERROR, 'error');
     return false;
   }
 }
 
-function showStatus(text, isError = false) {
+// kind is '', 'error' or 'warning'
+function showStatus(text, kind = '') {
   saveStatus.textContent = text;
-  saveStatus.classList.toggle('error', isError);
+  saveStatus.classList.toggle('error', kind === 'error');
+  saveStatus.classList.toggle('warning', kind === 'warning');
+  const fullText = { error: text, warning: storageWarning.textContent }[kind];
+  saveStatus.title = fullText ?? '';
+}
+
+// While storage is nearly full, the warning takes the place of "Saved"
+function showSavedStatus(text) {
+  const nearlyFull = checkStorage();
+  if (nearlyFull) showStatus(`⚠ Storage ${storagePercent}%`, 'warning');
+  else showStatus(text);
+}
+
+function checkStorage() {
+  const used = storageUsed();
+  storagePercent = Math.min(100, Math.round(used * 100));
+  const nearlyFull = used >= STORAGE_WARNING_AT;
+  storageWarning.hidden = !nearlyFull;
+  storageWarning.textContent =
+    `Browser storage is ${storagePercent}% full. Export the pages you want to keep, then delete pages you don't need.`;
+  return nearlyFull;
 }
 
 // Save straight away when the tab is closed, hidden or reloaded.
@@ -71,12 +96,23 @@ setupColors({ world });
 setupLists({ world });
 setupTables({ world });
 
+const undoHistory = setupHistory({
+  isTyping,
+  // Finish a line or box drag that's still going, so undo takes back that one
+  beforeUndo: () => {
+    drawing.finishGesture();
+    textBoxes.finishDrag();
+  },
+  onChange: scheduleSave,
+});
+
 const textBoxes = setupTextBoxes({
   world,
   page,
   getZoom: () => page.view.zoom,
   isTyping,
   onChange: scheduleSave,
+  recordUndo: undoHistory.record,
 });
 
 const canvas = setupCanvas({
@@ -90,12 +126,6 @@ const canvas = setupCanvas({
     scheduleSave();
   },
   onEmptyClick: (x, y) => textBoxes.createAt(x, y),
-});
-
-const undoHistory = setupHistory({
-  isTyping,
-  beforeUndo: () => drawing.finishGesture(), // finish a line you're still drawing, so undo takes back that line
-  onChange: scheduleSave,
 });
 
 const drawing = setupDrawing({
@@ -118,7 +148,7 @@ updateZoomLabel();
 function showPage(newPage) {
   clearTimeout(saveTimer);
   saveTimer = null;
-  showStatus('');
+  showSavedStatus('');
   page = newPage;
   rememberOpenPage(page.id);
   textBoxes.showPage(page);
@@ -128,16 +158,37 @@ function showPage(newPage) {
   updateZoomLabel();
 }
 
-setupPages({
+function getContentArea() {
+  return areaAround([...textBoxes.areas(), ...drawing.areas()]);
+}
+
+const pages = setupPages({
   toggleButton: document.getElementById('sidebar-toggle'),
   pageList: document.getElementById('page-list'),
   newPageButton: document.getElementById('new-page'),
-  nameLabel: document.getElementById('page-name'),
   getOpenPage: () => page,
   saveOpenPage: saveNow,
   showPage,
-  onSaveError: () => showStatus(SAVE_ERROR, true),
+  onSaveError: () => showStatus(SAVE_ERROR, 'error'),
+  // For example after deleting a page: update the warning, but don't hide an error
+  onStorageChange: () => {
+    checkStorage();
+    if (saveStatus.classList.contains('warning')) showSavedStatus('Saved');
+  },
 });
+
+setupExport({
+  pdfButton: document.getElementById('export-pdf'),
+  jsonButton: document.getElementById('export-json'),
+  importButton: document.getElementById('import-json'),
+  fileInput: document.getElementById('import-file'),
+  drawingLayer: document.getElementById('drawing-layer'),
+  getOpenPage: () => page,
+  getContentArea,
+  addImportedPage: pages.addImportedPage,
+});
+
+showSavedStatus('');
 
 setupToolbar({ toolbar });
 setupTheme({ button: document.getElementById('theme-toggle') });
@@ -145,3 +196,4 @@ setupTheme({ button: document.getElementById('theme-toggle') });
 document.getElementById('zoom-in').addEventListener('click', () => canvas.zoomIn());
 document.getElementById('zoom-out').addEventListener('click', () => canvas.zoomOut());
 zoomLabel.addEventListener('click', () => canvas.resetZoom());
+document.getElementById('zoom-fit').addEventListener('click', () => canvas.showArea(getContentArea()));

@@ -22,9 +22,29 @@ Always use the same browser and the same address (usually `http://127.0.0.1:3000
 | Delete a box | Click the bar above it to select it, then press Delete/Backspace. Empty boxes delete themselves. |
 | Pan | Drag empty space, scroll the mouse wheel (Shift+wheel for sideways), Space+drag, or middle-button drag |
 | Zoom | Cmd+wheel (Ctrl+wheel on Windows), or the − / 100% / + buttons |
+| Jump back to my notes | ⛶ next to the zoom buttons. Pans and zooms so everything on the page fits in the window (it never zooms in past 100%). On an empty page it goes back to where a new page starts. |
 | Dark / light mode | The ☀ / ☾ button at the top right. The app always opens in dark mode. |
+| Undo / redo | Cmd+Z / Cmd+Shift+Z when you're not typing (see [Undo](#undo)) |
 
 Pasted text is pasted as plain text, so it matches your other notes.
+
+### Undo
+
+| Action | How |
+|---|---|
+| Undo | Cmd+Z on a Mac, Ctrl+Z on Windows |
+| Redo | Cmd+Shift+Z on a Mac, Ctrl+Shift+Z or Ctrl+Y on Windows |
+
+These work whenever you're not typing in a text box, with Draw mode on or off. They take back these changes one at a time, newest first:
+
+- Making a box. The step is added when you click away from the new box. Undo removes the box with whatever text it has now, and redo brings it back.
+- Moving a box or changing its width
+- Deleting a box, with the Delete key or by clearing all its text. Undo brings it back with the text it had before.
+- Drawing a line, or one eraser drag (however many lines it removed). Undo puts erased lines back exactly where they were.
+
+Changing the text inside a box isn't one of these steps. Inside a text box, Cmd+Z undoes your typing as usual. To undo typing in a box you've clicked out of, click back into it first.
+
+You can undo the last 100 changes on the page you're looking at. Opening another page or reloading clears the undo history (your notes stay).
 
 ### Drawing
 
@@ -36,10 +56,7 @@ Pasted text is pasted as plain text, so it matches your other notes.
 | Line thickness | The three dot buttons: thin, medium, thick |
 | Erase | **Eraser**, then drag across a line to remove the whole line. Picking a color or thickness switches back to the pen. |
 | Pan while drawing | Space+drag, middle-button drag or the mouse wheel. Cmd+wheel still zooms. |
-| Undo a line or an eraser drag | Cmd+Z on a Mac, Ctrl+Z on Windows. Works with Draw mode on or off, as long as you're not typing in a text box. |
-| Redo | Cmd+Shift+Z on a Mac, Ctrl+Shift+Z or Ctrl+Y on Windows |
-
-One eraser drag is one undo step, however many lines it removed, and undo puts them back exactly where they were. You can undo the last 100 changes on the page you're looking at. Opening another page or reloading clears the undo history (your lines stay). Inside a text box, Cmd+Z undoes your typing as usual. To undo typing in a box you've clicked out of, click back into it first.
+| Undo a line or an eraser drag | Cmd+Z (see [Undo](#undo)) |
 
 While Draw mode is on, the pen tools replace the formatting buttons in the toolbar, and clicking doesn't make a text box. Lines sit on top of the text, pan and zoom with it, and change shade when you switch between dark and light mode. Draw mode, the pen color and the thickness aren't saved: the app always opens with Draw mode off, the first color and the medium thickness.
 
@@ -53,10 +70,27 @@ The sidebar on the left lists your pages. Each page has its own notes and rememb
 |---|---|
 | Open a page | Click it in the sidebar. The page you were on is saved first. |
 | New page | **+ New page** at the top of the sidebar. It's added at the bottom of the list. |
-| Rename a page | Double-click its name in the sidebar, or the page name in the middle of the toolbar. Enter or clicking away saves, Escape cancels. |
+| Rename a page | Click the page you're on in the sidebar, or double-click any page in the sidebar (that opens it too). Type the new name; Enter or clicking away saves, Escape cancels. |
 | Reorder pages | Drag a page up or down the list. Pages start in the order you made them. |
 | Delete a page | Hover over it and click ✕, then confirm. Deleting your only page leaves a new empty one. |
 | Hide / show the sidebar | The ☰ button at the top left. The sidebar is always showing when the app opens. |
+
+### Export, backup and import
+
+The buttons are at the bottom of the pages sidebar. Export works on the page you have open.
+
+| Action | How |
+|---|---|
+| Save as PDF | **Export PDF** opens the browser's print window. Choose **Save as PDF** as the printer. Cmd+P does the same. |
+| Back up a page | **Export JSON** downloads the open page as a `.json` file named after the page |
+| Load a backup | **Import JSON**, then pick a `.json` file. It's added as a new page at the bottom of the list and opened, so it never replaces a page you already have. |
+
+- **PDF:** has every box and line on the open page, scaled down if needed to fit the width of A4 or US Letter paper. A long page carries on over more sheets. Text in the PDF can be selected and copied. The PDF uses the mode you're in: dark mode gives a dark PDF, light mode a light one. A PDF can't be imported back, so use Export JSON for backups. Made for Chrome (Edge works the same way). In other browsers, the edges around a dark PDF may come out white.
+- **JSON:** holds the page's name, its boxes and lines, and where you were panned and zoomed to.
+- **Importing** checks the file first. A file that isn't a Freeform Notes page gets an error and nothing changes. Anything in the text that the formatting buttons can't make (scripts, links, pictures, embedded pages, other styles) is removed, so a file from someone else can't run code in your notes. Damaged boxes or lines are left out, and you're told how many. Files over 5 MB can't be imported, because they wouldn't fit in browser storage.
+- The preview inside VS Code may not be able to print or download files. Use a normal browser for these.
+
+When browser storage is more than 80% full, the toolbar shows a warning like **⚠ Storage 85%** instead of "Saved", and the sidebar explains what to do: export the pages you want to keep, then delete pages you don't need. Browsers allow about 5 MB per address, so the percentage is an estimate.
 
 ### Formatting
 
@@ -91,18 +125,22 @@ The size box always shows the size of the text where the cursor is. Normal text 
 | `css/base.css` | Page-wide basics: background, text color, font |
 | `css/toolbar.css` | The top bar: buttons, text size box, save status |
 | `css/popovers.css` | The toolbar's pop-up menus: colors and the table size picker |
-| `css/pages.css` | The pages sidebar, the page name in the toolbar, and the rename field |
+| `css/pages.css` | The pages sidebar and the rename field |
 | `css/canvas.css` | The canvas you pan and zoom |
 | `css/textboxes.css` | Text boxes and their move and resize handles |
 | `css/formatting.css` | Headings, lists, checklists and tables inside text boxes |
 | `css/drawing.css` | Lines you draw, the pen tools in the toolbar, and the Draw mode cursors |
+| `css/export.css` | The export and import buttons and the storage warning in the sidebar |
+| `css/print.css` | What Export PDF prints: only the open page's notes, with the mode's background |
 | `js/app.js` | Starts the app, connects the other files, handles autosave |
 | `js/canvas.js` | Panning, zooming, and detecting clicks on empty space |
 | `js/textboxes.js` | Creating, editing, moving, resizing and deleting text boxes, and swapping them when you open another page |
 | `js/drawing.js` | Draw mode: the pen, the eraser, the pen tools, and swapping lines when you open another page |
-| `js/history.js` | Undo and redo (Cmd+Z / Cmd+Shift+Z) for drawing |
+| `js/history.js` | Undo and redo (Cmd+Z / Cmd+Shift+Z) for text boxes and drawing |
+| `js/export.js` | Export PDF, Export JSON and Import JSON (the buttons at the bottom of the sidebar) |
+| `js/import.js` | Checking an imported file and cleaning its text before it becomes a page |
 | `js/storage.js` | All saving and loading |
-| `js/pages.js` | The pages sidebar: opening, adding, renaming, reordering and deleting pages, plus the page name in the toolbar |
+| `js/pages.js` | The pages sidebar: opening, adding, renaming, reordering and deleting pages |
 | `js/toolbar.js` | Formatting buttons, pop-up menus and keyboard shortcuts |
 | `js/editing.js` | Small helpers shared by the formatting files |
 | `js/colors.js` | Text colors and highlights |
@@ -120,6 +158,10 @@ The size box always shows the size of the text where the cursor is. Normal text 
 - **Pen colors:** the `--pen-...` variables in `css/themes.css`. `--pen-default` is the first color button.
 - **Line thicknesses, eraser size, line smoothing:** `PEN_SIZES`, `DEFAULT_SIZE`, `ERASER_RADIUS`, `SMOOTHING` and `MIN_POINT_GAP` at the top of `js/drawing.js`.
 - **How many changes you can undo:** `MAX_STEPS` at the top of `js/history.js`.
+- **Jump back button:** `FIT_MARGIN` (space around your notes) and `FIT_MAX_ZOOM` at the top of `js/canvas.js`.
+- **PDF paper width and margins:** `PAPER_WIDTH_MM` and `PRINT_MARGIN_MM` in `js/export.js`. If you change the margin, change `@page` in `css/print.css` to match.
+- **Storage warning:** `STORAGE_WARNING_AT` in `js/app.js` (how full before it shows) and `STORAGE_LIMIT_CHARS` in `js/storage.js` (the estimated limit).
+- **Imports:** `MAX_IMPORT_BYTES` (largest file), and `ALLOWED_TAGS` and `ALLOWED_STYLES` (what imported text may keep) in `js/import.js`.
 - **Keyboard shortcuts:** `SHORTCUTS` in `js/toolbar.js`.
 - **Largest table in the picker:** `MAX_TABLE_ROWS` and `MAX_TABLE_COLUMNS` in `js/tables.js`.
 - **Smallest and largest text size:** `MIN_TEXT_SIZE` and `MAX_TEXT_SIZE` in `js/textsize.js`.
@@ -138,7 +180,7 @@ Notes are saved in the browser's localStorage, about half a second after each ch
 
 Notes saved before the sidebar existed show up in the list automatically.
 
-Clearing your browser's site data deletes your notes. A JSON export/import button for backups is planned (see below).
+Clearing your browser's site data deletes your notes. Use **Export JSON** to keep backups of the pages you care about.
 
 To look at the saved data, open the browser's developer tools and go to Application → Local Storage (Chrome) or Storage → Local Storage (Firefox).
 
@@ -148,4 +190,4 @@ To look at the saved data, open the browser's developer tools and go to Applicat
 2. ✅ Dark/light mode switch and formatting toolbar: bold, italic, underline, strikethrough, headings, lists, checklists, text color, highlight, tables
 3. ✅ Pages sidebar: multiple note pages you can create, rename, reorder, delete and switch between
 4. ✅ Drawing: Draw mode with a pen in several colors and thicknesses, and an eraser
-5. Export and polish: PDF export, JSON export/import, undo/redo for text boxes (drawing already has it), "jump back to my notes" button
+5. ✅ Export and polish: PDF export, JSON export/import, undo/redo for text boxes, "jump back to my notes" button, storage warning

@@ -1,8 +1,10 @@
-const MIN_ZOOM = 0.1;
-const MAX_ZOOM = 4;
+export const MIN_ZOOM = 0.1;
+export const MAX_ZOOM = 4;
 const ZOOM_STEP = 1.2;
 const WHEEL_ZOOM_SPEED = 0.01;
 const CLICK_TOLERANCE = 4; // pixels the mouse can move before a click becomes a drag
+const FIT_MARGIN = 40;     // screen pixels left around your notes by the "jump back" button
+const FIT_MAX_ZOOM = 1;    // the "jump back" button never zooms in further than this
 
 export function setupCanvas({
   viewport, world, view: firstView, isTyping, isDrawMode, onViewChange, onEmptyClick,
@@ -52,6 +54,23 @@ export function setupCanvas({
   function zoomAroundCenter(newZoom) {
     const rect = viewport.getBoundingClientRect();
     zoomAt(rect.left + rect.width / 2, rect.top + rect.height / 2, newZoom);
+  }
+
+  // area is in canvas pixels. With nothing on the page, go back to where a new page starts.
+  function showArea(area) {
+    if (!area) {
+      Object.assign(view, { x: 0, y: 0, zoom: 1 });
+      update();
+      return;
+    }
+    const rect = viewport.getBoundingClientRect();
+    const width = Math.max(area.right - area.left, 1);
+    const height = Math.max(area.bottom - area.top, 1);
+    const fitZoom = Math.min((rect.width - 2 * FIT_MARGIN) / width, (rect.height - 2 * FIT_MARGIN) / height);
+    view.zoom = clamp(fitZoom, MIN_ZOOM, Math.min(FIT_MAX_ZOOM, MAX_ZOOM));
+    view.x = rect.width / 2 - (area.left + width / 2) * view.zoom;
+    view.y = rect.height / 2 - (area.top + height / 2) * view.zoom;
+    update();
   }
 
   viewport.addEventListener('wheel', (event) => {
@@ -176,6 +195,18 @@ export function setupCanvas({
     zoomIn: () => zoomAroundCenter(view.zoom * ZOOM_STEP),
     zoomOut: () => zoomAroundCenter(view.zoom / ZOOM_STEP),
     resetZoom: () => zoomAroundCenter(1),
+    showArea,
+  };
+}
+
+// The smallest area that holds all the given areas ({ left, top, right, bottom }), or null if there are none
+export function areaAround(areas) {
+  if (!areas.length) return null;
+  return {
+    left: Math.min(...areas.map((a) => a.left)),
+    top: Math.min(...areas.map((a) => a.top)),
+    right: Math.max(...areas.map((a) => a.right)),
+    bottom: Math.max(...areas.map((a) => a.bottom)),
   };
 }
 

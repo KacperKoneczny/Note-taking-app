@@ -1,17 +1,3 @@
-#page-name {
-  min-width: 0;
-  padding: 4px 8px;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-  font-size: 14px;
-  font-weight: 500;
-}
-
-#page-name[hidden] {
-  display: none;
-}
-
 .rename-input {
   min-width: 0;
   height: 28px;
@@ -27,10 +13,6 @@
 .rename-input:focus {
   outline: 2px solid var(--accent);
   outline-offset: -1px;
-}
-
-#toolbar .rename-input {
-  width: 240px;
 }
 
 #sidebar {
@@ -129,6 +111,10 @@ body.reordering * {
   overflow: hidden;
   text-overflow: ellipsis;
   cursor: pointer;
+}
+
+.page-item.current .page-item-name {
+  cursor: text; /* clicking the open page renames it */
 }
 
 .page-item-name[hidden] {

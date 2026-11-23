@@ -8,17 +8,23 @@ const DRAG_TOLERANCE = 3; // pixels the mouse can move before a click becomes a 
 const CLICK_OFFSET_X = 4;
 const CLICK_OFFSET_Y = 14;
 
-export function setupTextBoxes({ world, page: firstPage, getZoom, isTyping, onChange }) {
+export function setupTextBoxes({ world, page: firstPage, getZoom, isTyping, onChange, recordUndo }) {
   const elements = new Map();
+  // What each box held when you started typing in it. Leaving the box turns this
+  // into one undo step. Kept if you switch apps, because the box is refocused when you come back.
+  const edits = new Map();
   let page = null;
   let selectedId = null;
+  let drag = null;
 
   showPage(firstPage);
 
   function showPage(newPage) {
     for (const note of elements.values()) note.remove();
     elements.clear();
+    edits.clear();
     selectedId = null;
+    drag = null; // its handle was just removed, so no more mouse events reach it
     page = newPage;
 
     for (const box of page.textBoxes) addToScreen(box);
@@ -37,12 +43,13 @@ export function setupTextBoxes({ world, page: firstPage, getZoom, isTyping, onCh
       html: '',
     };
     page.textBoxes.push(box);
+    edits.set(box.id, { html: '', isNew: true });
     const note = addToScreen(box);
     note.querySelector('.note-content').focus();
-    // No save yet. The box gets saved once you type something.
+    // No save or undo step yet. Those happen once you type something and click away.
   }
 
-  function addToScreen(box) {
+  function addToScreen(box, before = null) {
     const note = document.createElement('div');
     note.className = 'note';
     note.dataset.id = box.id;
@@ -61,7 +68,7 @@ export function setupTextBoxes({ world, page: firstPage, getZoom, isTyping, onCh
     resizer.title = 'Drag to change the width';
 
     note.append(handle, content, resizer);
-    world.append(note);
+    world.insertBefore(note, before);
     elements.set(box.id, note);
     placeOnScreen(note, box);
 
@@ -70,14 +77,27 @@ export function setupTextBoxes({ world, page: firstPage, getZoom, isTyping, onCh
       onChange();
     });
 
-    content.addEventListener('focus', () => select(null));
+    content.addEventListener('focus', () => {
+      select(null);
+      if (!edits.has(box.id)) edits.set(box.id, { html: box.html, isNew: false });
+    });
 
     content.addEventListener('blur', () => {
       // If you switched to another app, keep the box for when you come back
       if (!document.hasFocus()) return;
+      const edit = edits.get(box.id);
+      edits.delete(box.id);
       if (isEmpty(note)) {
-        removeBox(box.id);
+        const index = removeBox(box.id);
         onChange();
+        // Undo brings the box back with the text it had before you cleared it
+        if (edit && !edit.isNew) recordRemoval(box, index, edit.html);
+      } else if (edit?.isNew) {
+        const index = page.textBoxes.indexOf(box);
+        recordUndo({
+          undo: () => removeBox(box.id),
+          redo: () => insertBox(box, index),
+        });
       }
     });
 
@@ -102,15 +122,42 @@ export function setupTextBoxes({ world, page: firstPage, getZoom, isTyping, onCh
   }
 
   function removeBox(id) {
+    const index = page.textBoxes.findIndex((box) => box.id === id);
+    if (index !== -1) page.textBoxes.splice(index, 1);
     elements.get(id)?.remove();
     elements.delete(id);
-    page.textBoxes = page.textBoxes.filter((box) => box.id !== id);
     if (selectedId === id) selectedId = null;
+    return index;
+  }
+
+  // Back at its old place in the list and on screen, so overlapping boxes stack as before
+  function insertBox(box, index) {
+    const at = Math.min(Math.max(index, 0), page.textBoxes.length);
+    page.textBoxes.splice(at, 0, box);
+    const next = page.textBoxes[at + 1];
+    addToScreen(box, next ? elements.get(next.id) : null);
+  }
+
+  function recordRemoval(box, index, html) {
+    recordUndo({
+      undo: () => {
+        box.html = html;
+        insertBox(box, index);
+      },
+      redo: () => removeBox(box.id),
+    });
+  }
+
+  function moveTo(box, place) {
+    Object.assign(box, place);
+    const note = elements.get(box.id);
+    if (note) placeOnScreen(note, box);
   }
 
   function startDrag(event, box, note, mode) {
     if (event.button !== 0) return;
     event.stopPropagation();
+    finishDrag();
 
     const grip = event.currentTarget;
     grip.setPointerCapture(event.pointerId);
@@ -137,17 +184,36 @@ export function setupTextBoxes({ world, page: firstPage, getZoom, isTyping, onCh
       placeOnScreen(note, box);
     }
 
-    function onEnd() {
+    function finish(released) {
       grip.removeEventListener('pointermove', onMove);
       grip.removeEventListener('pointerup', onEnd);
       grip.removeEventListener('pointercancel', onEnd);
-      if (moved) onChange();
-      else if (mode === 'move') select(box.id); // a click on the handle selects the box
+      drag = null;
+      if (moved) {
+        onChange();
+        const end = { x: box.x, y: box.y, width: box.width };
+        recordUndo({
+          undo: () => moveTo(box, start),
+          redo: () => moveTo(box, end),
+        });
+      } else if (released && mode === 'move') {
+        select(box.id); // a click on the handle selects the box
+      }
+    }
+
+    function onEnd() {
+      finish(true);
     }
 
     grip.addEventListener('pointermove', onMove);
     grip.addEventListener('pointerup', onEnd);
     grip.addEventListener('pointercancel', onEnd);
+    drag = { finish };
+  }
+
+  // Undo during a drag ends the drag first, so undo takes back that move
+  function finishDrag() {
+    drag?.finish(false);
   }
 
   function select(id) {
@@ -168,8 +234,10 @@ export function setupTextBoxes({ world, page: firstPage, getZoom, isTyping, onCh
     if (!selectedId || isTyping()) return;
     if (event.key === 'Delete' || event.key === 'Backspace') {
       event.preventDefault();
-      removeBox(selectedId);
+      const box = page.textBoxes.find((each) => each.id === selectedId);
+      const index = removeBox(selectedId);
       onChange();
+      if (box) recordRemoval(box, index, box.html);
     } else if (event.key === 'Escape') {
       select(null);
     }
@@ -179,7 +247,17 @@ export function setupTextBoxes({ world, page: firstPage, getZoom, isTyping, onCh
     if (!event.target.closest('.note')) select(null);
   });
 
-  return { createAt, showPage };
+  // In canvas pixels. Uses the boxes on screen, because a box's height depends on its text.
+  function areas() {
+    return [...elements.values()].map((note) => ({
+      left: note.offsetLeft,
+      top: note.offsetTop,
+      right: note.offsetLeft + note.offsetWidth,
+      bottom: note.offsetTop + note.offsetHeight,
+    }));
+  }
+
+  return { createAt, showPage, finishDrag, areas };
 }
 
 function placeOnScreen(note, box) {

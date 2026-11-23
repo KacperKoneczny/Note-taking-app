@@ -1,0 +1,35 @@
+/* What Export PDF (or Cmd+P) prints: only #print-view, a copy of the open
+   page's notes made by js/export.js. Everything else on screen is hidden. */
+#print-view {
+  display: none;
+}
+/* PRINT_MARGIN_MM in js/export.js must match this margin */
+@page {
+  margin: 12mm;
+  background: var(--bg); /* so the edges of a dark PDF are dark too */
+}
+@media print {
+  html,
+  body {
+    height: auto;
+    overflow: visible;
+    /* Print background colors (the page, highlights, ticked checkboxes) even
+       when "Background graphics" is off in the print window */
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  body > :not(#print-view) {
+    display: none !important;
+  }
+  #print-view {
+    display: block;
+    position: relative;
+  }
+  .print-drawing {
+    position: absolute;
+    top: 0;
+    left: 0;
+    overflow: visible;
+    z-index: 1;
+  }
+}
