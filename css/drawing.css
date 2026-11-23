@@ -1,17 +1,6 @@
-/*
- * drawing.css
- * Draw mode (see js/drawing.js): the lines you draw, the pen tools in the
- * toolbar, and the mouse cursor. js/drawing.js adds class="draw-mode" to
- * <body> while Draw mode is on, and class="eraser-mode" while the eraser is picked.
- * Pen colors are the --pen-... variables in themes.css.
- */
-
-/* ==========================================================
-   The lines you draw
-   ========================================================== */
 /* Sits at the top-left corner of #world and lets lines spill out in every
-   direction, so they use the same positions as the text boxes. It's above
-   the text, and ignores the mouse so it never blocks clicking text. */
+   direction, so lines use the same positions as text boxes. It ignores the
+   mouse so it never blocks clicking text. */
 #drawing-layer {
   position: absolute;
   top: 0;
@@ -23,17 +12,12 @@
   z-index: 1;
 }
 
-/* One line. Its color and thickness are set on each line by js/drawing.js. */
 #drawing-layer .stroke {
   fill: none;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 
-/* ==========================================================
-   Pen tools in the toolbar
-   ========================================================== */
-/* In Draw mode the pen tools take the formatting buttons' place */
 #draw-tools,
 body.draw-mode #format-tools,
 body.draw-mode #table-tools {
@@ -55,13 +39,11 @@ body.draw-mode #draw-tools {
   gap: 4px;
 }
 
-/* The chosen color gets a ring around it */
 #toolbar .pen-colors .swatch.active {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 
-/* The dot inside each size button. Its width and height are set by js/drawing.js. */
 .pen-size-dot {
   display: inline-block;
   vertical-align: middle;
@@ -69,19 +51,16 @@ body.draw-mode #draw-tools {
   background: var(--text);
 }
 
-/* ==========================================================
-   The canvas in Draw mode
-   ========================================================== */
 body.draw-mode #viewport {
   cursor: crosshair;
 }
 
-/* A circle the size of the eraser. js/drawing.js makes the image from ERASER_RADIUS. */
+/* --eraser-cursor is made by js/drawing.js from ERASER_RADIUS */
 body.draw-mode.eraser-mode #viewport {
   cursor: var(--eraser-cursor, cell);
 }
 
-/* Text boxes ignore the mouse while drawing, so you can draw over them */
+/* Lets you draw over text boxes */
 body.draw-mode #viewport .note {
   pointer-events: none;
 }

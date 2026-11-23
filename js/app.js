@@ -1,21 +1,3 @@
-/*
- * app.js
- * Starts the app and connects the pieces together:
- *   storage.js    loads and saves pages
- *   pages.js      the pages sidebar and the page name in the toolbar
- *   canvas.js     panning and zooming
- *   textboxes.js  the boxes you type in
- *   drawing.js    Draw mode: the pen and the eraser
- *   history.js    undo and redo (Cmd+Z, Cmd+Shift+Z) for drawing
- *   toolbar.js    formatting buttons and shortcuts, using:
- *     editing.js    shared helpers
- *     colors.js     text colors and highlights
- *     lists.js      bullet lists, numbered lists, checklists
- *     tables.js     tables
- *     textsize.js   the text size box
- *   theme.js      the dark/light mode switch
- */
-
 import { loadStartupPage, savePage, rememberOpenPage } from './storage.js';
 import { setupPages } from './pages.js';
 import { setupCanvas } from './canvas.js';
@@ -28,7 +10,7 @@ import { setupLists } from './lists.js';
 import { setupTables } from './tables.js';
 import { setupTheme } from './theme.js';
 
-const SAVE_DELAY_MS = 500; // wait this long after the last change before saving
+const SAVE_DELAY_MS = 500;
 const SAVE_ERROR = 'Not saved: browser storage is full or blocked';
 
 const viewport = document.getElementById('viewport');
@@ -37,21 +19,17 @@ const toolbar = document.getElementById('toolbar');
 const zoomLabel = document.getElementById('zoom-reset');
 const saveStatus = document.getElementById('save-status');
 
-let page = loadStartupPage(); // the page on screen. Changes when you open another page.
+let page = loadStartupPage();
 rememberOpenPage(page.id);
-
-// ---------- Saving ----------
 
 let saveTimer = null;
 
-/** Saves shortly after the last change, so typing doesn't save on every key. */
 function scheduleSave() {
   clearTimeout(saveTimer);
   saveTimer = setTimeout(saveNow, SAVE_DELAY_MS);
   showStatus('Saving…');
 }
 
-/** Saves the open page right away. Returns false if the browser refused. */
 function saveNow() {
   clearTimeout(saveTimer);
   saveTimer = null;
@@ -71,8 +49,8 @@ function showStatus(text, isError = false) {
   saveStatus.classList.toggle('error', isError);
 }
 
-// Save immediately if the tab is closed, hidden, or reloaded.
-// Live Preview reloads the page whenever you edit the code.
+// Save straight away when the tab is closed, hidden or reloaded.
+// Live Preview reloads the page every time you edit the code.
 window.addEventListener('pagehide', () => {
   if (saveTimer) saveNow();
 });
@@ -80,9 +58,6 @@ document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'hidden' && saveTimer) saveNow();
 });
 
-// ---------- Helpers ----------
-
-/** True while you're typing in a text box, so shortcuts like Space don't steal your keys. */
 function isTyping() {
   const el = document.activeElement;
   return !!el && (el.isContentEditable || el.tagName === 'INPUT' || el.tagName === 'TEXTAREA');
@@ -92,9 +67,6 @@ function updateZoomLabel() {
   zoomLabel.textContent = `${Math.round(page.view.zoom * 100)}%`;
 }
 
-// ---------- Connect the pieces ----------
-
-// These listen for clicks, keys and typing inside every text box on the canvas
 setupColors({ world });
 setupLists({ world });
 setupTables({ world });
@@ -110,7 +82,7 @@ const textBoxes = setupTextBoxes({
 const canvas = setupCanvas({
   viewport,
   world,
-  view: page.view, // canvas.js updates this object in place when you pan or zoom
+  view: page.view, // canvas.js changes this object in place, which is how the view gets saved
   isTyping,
   isDrawMode: () => drawing.isActive(),
   onViewChange: () => {
@@ -141,11 +113,8 @@ const drawing = setupDrawing({
 
 updateZoomLabel();
 
-/**
- * Puts a different page on the canvas, with its own pan and zoom.
- * pages.js saves the old page first (or is deleting it), so a save that's
- * still waiting belongs to the old page and is dropped.
- */
+// pages.js has already saved (or deleted) the old page, so a save still
+// waiting belongs to the old page and is dropped.
 function showPage(newPage) {
   clearTimeout(saveTimer);
   saveTimer = null;
@@ -154,7 +123,7 @@ function showPage(newPage) {
   rememberOpenPage(page.id);
   textBoxes.showPage(page);
   drawing.showPage(page);
-  undoHistory.clear(); // undo only works on the page you can see
+  undoHistory.clear(); // undo steps belong to the old page
   canvas.setView(page.view);
   updateZoomLabel();
 }
@@ -169,8 +138,6 @@ setupPages({
   showPage,
   onSaveError: () => showStatus(SAVE_ERROR, true),
 });
-
-// ---------- Toolbar ----------
 
 setupToolbar({ toolbar });
 setupTheme({ button: document.getElementById('theme-toggle') });

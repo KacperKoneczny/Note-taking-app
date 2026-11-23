@@ -1,49 +1,24 @@
-/*
- * canvas.js
- * Panning and zooming the infinite canvas.
- *
- * How it works: #world holds every note. Instead of scrolling, we move and
- * scale #world with a CSS transform. The `view` object stores that transform:
- *   view.x, view.y   how far #world is shifted, in screen pixels
- *   view.zoom        1 = 100%, 2 = 200%, 0.5 = 50%
- *
- * Controls:
- *   Mouse wheel           pan up and down (hold Shift to pan sideways)
- *   Cmd/Ctrl + wheel      zoom in and out around the mouse pointer
- *   Drag empty space      pan
- *   Space + drag          pan from anywhere, even over a text box
- *   Middle-button drag    pan from anywhere
- *   Click empty space     calls onEmptyClick, which creates a text box
- *
- * In Draw mode (isDrawMode returns true), dragging and clicking are left to
- * drawing.js. The wheel, Space + drag and middle-button drag still pan.
- */
-
 const MIN_ZOOM = 0.1;
 const MAX_ZOOM = 4;
-const ZOOM_STEP = 1.2;          // how much the + and − buttons zoom by
-const WHEEL_ZOOM_SPEED = 0.01;  // higher = faster Cmd+wheel zooming
-const CLICK_TOLERANCE = 4;      // pixels the mouse can move before a click counts as a drag
+const ZOOM_STEP = 1.2;
+const WHEEL_ZOOM_SPEED = 0.01;
+const CLICK_TOLERANCE = 4; // pixels the mouse can move before a click becomes a drag
 
 export function setupCanvas({
   viewport, world, view: firstView, isTyping, isDrawMode, onViewChange, onEmptyClick,
 }) {
-  let view = firstView; // the open page's view. Replaced by setView when you open another page.
+  let view = firstView;
   let spaceHeld = false;
-  let pan = null; // details of the drag in progress, or null when not dragging
+  let pan = null;
 
   render();
 
-  /** Switches to another page's pan and zoom. Called when you open a different page. */
   function setView(newView) {
     view = newView;
     endPan();
     render();
   }
 
-  // ---------- Positions and transform ----------
-
-  /** Turns a mouse position on the screen into a position on the canvas. */
   function screenToWorld(clientX, clientY) {
     const rect = viewport.getBoundingClientRect();
     return {
@@ -52,20 +27,16 @@ export function setupCanvas({
     };
   }
 
-  /** Applies `view` to #world. */
   function render() {
     world.style.transform = `translate(${view.x}px, ${view.y}px) scale(${view.zoom})`;
   }
 
-  /** Call after changing `view`: redraws and tells the app so it can save. */
   function update() {
     render();
     onViewChange(view);
   }
 
-  // ---------- Zooming ----------
-
-  /** Zooms to newZoom while keeping the point under (clientX, clientY) still. */
+  // Keeps the point under (clientX, clientY) still while zooming
   function zoomAt(clientX, clientY, newZoom) {
     const rect = viewport.getBoundingClientRect();
     const px = clientX - rect.left;
@@ -78,16 +49,13 @@ export function setupCanvas({
     update();
   }
 
-  /** Zooms around the middle of the screen (used by the toolbar buttons). */
   function zoomAroundCenter(newZoom) {
     const rect = viewport.getBoundingClientRect();
     zoomAt(rect.left + rect.width / 2, rect.top + rect.height / 2, newZoom);
   }
 
-  // ---------- Mouse wheel ----------
-
   viewport.addEventListener('wheel', (event) => {
-    event.preventDefault(); // stop the browser from scrolling or zooming the whole page
+    event.preventDefault();
 
     let { deltaX, deltaY } = event;
     if (event.deltaMode === WheelEvent.DOM_DELTA_LINE) {
@@ -111,11 +79,9 @@ export function setupCanvas({
     update();
   }, { passive: false });
 
-  // ---------- Dragging to pan ----------
-
-  // These listeners use the capture phase, so they run before the text boxes
-  // (and drawing.js) see the event. That lets Space+drag and middle-drag pan
-  // even over a box, and stops drawing.js from also drawing a line.
+  // Capture phase, so this runs before the text boxes and drawing.js see the
+  // event. That lets Space+drag and middle-drag pan even over a box, and stops
+  // drawing.js from also drawing a line.
   viewport.addEventListener('pointerdown', (event) => {
     if (wantsPanAnywhere(event)) {
       event.preventDefault();
@@ -164,7 +130,6 @@ export function setupCanvas({
     return event.button === 1 || (event.button === 0 && spaceHeld);
   }
 
-  /** couldBeClick: if the mouse is released without moving, treat it as a click. */
   function startPan(event, couldBeClick) {
     pan = {
       pointerId: event.pointerId,
@@ -183,8 +148,6 @@ export function setupCanvas({
     viewport.classList.remove('panning');
   }
 
-  // ---------- Space key ----------
-
   window.addEventListener('keydown', (event) => {
     if (event.code !== 'Space' || isTyping()) return;
     event.preventDefault(); // stops a focused button from being "pressed" by Space
@@ -198,15 +161,13 @@ export function setupCanvas({
     if (event.code === 'Space') releaseSpace();
   });
 
-  // If you switch apps while holding Space, we never see the keyup
+  // If you switch apps while holding Space, the keyup never arrives
   window.addEventListener('blur', releaseSpace);
 
   function releaseSpace() {
     spaceHeld = false;
     viewport.classList.remove('space-held');
   }
-
-  // ---------- What other files can use ----------
 
   return {
     setView,

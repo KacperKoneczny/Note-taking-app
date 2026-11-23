@@ -1,11 +1,3 @@
-/*
- * toolbar.js
- * The formatting buttons in the top bar, their pop-up menus, and keyboard shortcuts.
- *
- * Buttons live in index.html with a data-action="..." attribute.
- * ACTIONS below says what each action does, and SHORTCUTS lists the keys.
- */
-
 import { runCommand, getActiveContent, closestAtCursor } from './editing.js';
 import { COLOR_NAMES, applyColor } from './colors.js';
 import { toggleBulletList, toggleNumberedList, toggleChecklist } from './lists.js';
@@ -15,6 +7,7 @@ import {
   MAX_TABLE_ROWS, MAX_TABLE_COLUMNS,
 } from './tables.js';
 
+// Keys are the data-action="..." names on the buttons in index.html
 const ACTIONS = {
   bold: () => runCommand('bold'),
   italic: () => runCommand('italic'),
@@ -50,13 +43,11 @@ const SHORTCUTS = [
   { code: 'Digit9', shift: true, action: 'checklist' },
 ];
 
-/** Clicking H1 on a line that's already H1 turns it back into normal text. */
 function toggleHeading(tag) {
   const current = String(document.queryCommandValue('formatBlock')).toLowerCase();
   runCommand('formatBlock', current === tag ? 'div' : tag);
 }
 
-/** Whether a button should look "on" for the text where the cursor is. */
 function isActive(action) {
   const block = String(document.queryCommandValue('formatBlock')).toLowerCase();
   const list = closestAtCursor('ul, ol');
@@ -87,16 +78,12 @@ export function setupToolbar({ toolbar }) {
 
   setupTextSize({ sizeInput: toolbar.querySelector('#text-size'), onDone: () => updateButtons() });
 
-  // ---------- Buttons ----------
-
   for (const button of actionButtons) {
     button.addEventListener('click', () => {
       ACTIONS[button.dataset.action]?.();
       updateButtons();
     });
   }
-
-  // ---------- Pop-up menus ----------
 
   const popoverButtons = [...toolbar.querySelectorAll('[data-popover]')];
 
@@ -113,7 +100,6 @@ export function setupToolbar({ toolbar }) {
     });
   }
 
-  // Close menus when clicking elsewhere or pressing Escape
   document.addEventListener('pointerdown', (event) => {
     if (!event.target.closest('.popover-anchor')) closePopovers();
   });
@@ -125,8 +111,6 @@ export function setupToolbar({ toolbar }) {
   buildColorMenu(toolbar.querySelector('#highlight-menu'), 'highlight', closePopovers);
   buildTablePicker(toolbar.querySelector('#table-menu'), closePopovers);
 
-  // ---------- Keyboard shortcuts ----------
-
   document.addEventListener('keydown', (event) => {
     if (!getActiveContent() || !(event.metaKey || event.ctrlKey)) return;
     const shortcut = SHORTCUTS.find((s) =>
@@ -136,8 +120,6 @@ export function setupToolbar({ toolbar }) {
     ACTIONS[shortcut.action]();
     updateButtons();
   });
-
-  // ---------- Showing which formatting is on ----------
 
   function updateButtons() {
     // While you type a number into the size box, the text box isn't focused.
@@ -159,7 +141,6 @@ export function setupToolbar({ toolbar }) {
   updateButtons();
 }
 
-/** Fills a color menu with one round button per color, plus a "no color" button. */
 function buildColorMenu(popover, kind, close) {
   const swatches = document.createElement('div');
   swatches.className = 'swatches';
@@ -188,7 +169,6 @@ function buildColorMenu(popover, kind, close) {
   popover.append(swatches, hint);
 }
 
-/** Fills the "Insert table" menu with a grid: hover to pick the size, click to insert. */
 function buildTablePicker(popover, close) {
   const grid = document.createElement('div');
   grid.className = 'table-picker';

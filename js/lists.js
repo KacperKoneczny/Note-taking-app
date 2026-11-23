@@ -1,20 +1,8 @@
-/*
- * lists.js
- * Bullet lists, numbered lists and checklists.
- *
- * A checklist is a bullet list with class="checklist". css/formatting.css draws a
- * checkbox in front of each item, and a ticked item has data-checked="true".
- *
- *   Click a checkbox     tick or untick it
- *   Tab / Shift+Tab      indent or outdent a list item
- */
-
 import { runCommand, closestAtCursor, getActiveContent, notifyChanged } from './editing.js';
 
 // Clicking within this many "em" of an item's left edge counts as clicking its checkbox
 const CHECKBOX_CLICK_WIDTH = 1.6;
 
-/** Bullet list on/off. Also turns a checklist back into a plain bullet list. */
 export function toggleBulletList() {
   const checklist = closestAtCursor('.checklist');
   if (checklist) {
@@ -27,21 +15,20 @@ export function toggleBulletList() {
   runCommand('insertUnorderedList');
 }
 
-/** Numbered list on/off. */
 export function toggleNumberedList() {
   runCommand('insertOrderedList');
 }
 
-/** Checklist on/off. Turns plain text, bullet lists or numbered lists into a checklist. */
+// A checklist is a bullet list with class="checklist". A ticked item has data-checked="true".
 export function toggleChecklist() {
   const content = getActiveContent();
   if (!content) return;
 
   if (closestAtCursor('.checklist')) {
-    runCommand('insertUnorderedList'); // already a checklist: turn the list off
+    runCommand('insertUnorderedList');
     return;
   }
-  if (!closestAtCursor('ul')) runCommand('insertUnorderedList'); // make it a bullet list first
+  if (!closestAtCursor('ul')) runCommand('insertUnorderedList');
   const list = closestAtCursor('ul');
   if (list) {
     list.classList.add('checklist');
@@ -50,7 +37,6 @@ export function toggleChecklist() {
 }
 
 export function setupLists({ world }) {
-  // Clicking a checkbox ticks or unticks it
   world.addEventListener('mousedown', (event) => {
     const item = event.target.closest?.('.checklist li');
     const content = item?.closest('.note-content');
@@ -70,7 +56,7 @@ export function setupLists({ world }) {
     if (item && item.textContent === '') item.removeAttribute('data-checked');
   }, true);
 
-  // Tab / Shift+Tab indents or outdents list items (tables.js handles Tab inside tables)
+  // tables.js handles Tab inside tables
   world.addEventListener('keydown', (event) => {
     if (event.key !== 'Tab' || closestAtCursor('td, th') || !closestAtCursor('li')) return;
     event.preventDefault();
@@ -78,7 +64,6 @@ export function setupLists({ world }) {
   });
 }
 
-/** True if the mouse is over the checkbox at the start of a checklist item. */
 function isOnCheckbox(event, item) {
   const rect = item.getBoundingClientRect();
   const scale = rect.width / item.offsetWidth || 1; // the canvas zoom level

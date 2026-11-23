@@ -1,20 +1,8 @@
-/*
- * tables.js
- * Tables inside text boxes.
- *
- *   Tab / Shift+Tab   move to the next / previous cell
- *                     (Tab in the last cell adds a new row)
- *   Toolbar buttons   add or delete rows and columns, or delete the table
- *                     (shown while the text cursor is in a table)
- */
-
 import { runCommand, closestAtCursor, getActiveContent, notifyChanged, placeCursor } from './editing.js';
 
-// Largest table the "Insert table" picker offers
 export const MAX_TABLE_ROWS = 8;
 export const MAX_TABLE_COLUMNS = 6;
 
-/** Inserts an empty table where the text cursor is, and puts the cursor in the first cell. */
 export function insertTable(rows, columns) {
   const content = getActiveContent();
   if (!content) return;
@@ -32,7 +20,6 @@ export function insertTable(rows, columns) {
   notifyChanged(content);
 }
 
-/** Adds an empty row below the one the cursor is in. */
 export function addRow() {
   const cell = closestAtCursor('td, th');
   if (!cell) return;
@@ -41,7 +28,6 @@ export function addRow() {
   notifyChanged(getActiveContent());
 }
 
-/** Adds an empty column to the right of the one the cursor is in. */
 export function addColumn() {
   const cell = closestAtCursor('td, th');
   if (!cell) return;
@@ -56,7 +42,6 @@ export function addColumn() {
   notifyChanged(getActiveContent());
 }
 
-/** Deletes the row the cursor is in. Deleting the last row deletes the table. */
 export function deleteRow() {
   const cell = closestAtCursor('td, th');
   if (!cell) return;
@@ -71,7 +56,6 @@ export function deleteRow() {
   notifyChanged(getActiveContent());
 }
 
-/** Deletes the column the cursor is in. Deleting the last column deletes the table. */
 export function deleteColumn() {
   const cell = closestAtCursor('td, th');
   if (!cell) return;
@@ -85,7 +69,6 @@ export function deleteColumn() {
   notifyChanged(getActiveContent());
 }
 
-/** Deletes the table the cursor is in, and puts the cursor on the line after it. */
 export function deleteTable() {
   const content = getActiveContent();
   const table = closestAtCursor('table');
@@ -117,7 +100,6 @@ export function setupTables({ world }) {
     } else if (index < cells.length - 1) {
       placeCursor(cells[index + 1]);
     } else {
-      // Last cell: add a row and move into it
       const newRow = insertRowAfter(cell.parentElement);
       placeCursor(newRow.cells[0]);
       notifyChanged(getActiveContent());

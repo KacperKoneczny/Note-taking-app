@@ -1,10 +1,3 @@
-/*
- * toolbar.css
- * The fixed bar across the top: buttons, the text size box and the save
- * status (see js/toolbar.js). Its pop-up menus are in popovers.css, and the
- * page name in the middle is in pages.css.
- */
-
 #toolbar {
   position: fixed;
   top: 0;
@@ -30,8 +23,7 @@
   font-size: 16px;
 }
 
-/* Fills the free space between the formatting buttons and the zoom buttons,
-   which also pushes the zoom buttons to the right */
+/* Fills the free space, which also pushes the zoom buttons to the right */
 .page-name-area {
   flex: 1;
   min-width: 0;
@@ -51,7 +43,6 @@
   display: none;
 }
 
-/* Formatting buttons are greyed out until you're typing in a text box */
 .toolbar-group.disabled {
   opacity: 0.4;
   pointer-events: none;
@@ -66,8 +57,8 @@
 }
 
 #toolbar button {
-  flex-shrink: 0;      /* keep buttons full size... */
-  white-space: nowrap; /* ...and their labels on one line */
+  flex-shrink: 0;
+  white-space: nowrap;
   min-width: 32px;
   height: 28px;
   padding: 0 8px;
@@ -84,7 +75,6 @@
   background: var(--button-hover);
 }
 
-/* Shows that the formatting is on where the text cursor is */
 #toolbar button.active {
   background: var(--button-active);
 }
@@ -115,7 +105,6 @@
   background: var(--highlight-yellow);
 }
 
-/* Text size box:  − [ 16 ] +  */
 .text-size {
   display: flex;
   align-items: center;
@@ -163,16 +152,14 @@
   color: var(--error);
 }
 
-/* Hide the title on narrower windows to make room for the buttons and the page name */
+/* Narrower windows hide the title, and then the button labels, so the toolbar
+   still fits at 1280 px wide while the table buttons are showing */
 @media (max-width: 1600px) {
   .app-title {
     display: none;
   }
 }
 
-/* On even narrower windows, the ✎ Draw and ⊞ Table buttons only show their
-   icon (hover for the name) and the spacing is a little tighter, so
-   everything still fits at 1280 px wide while the table buttons are showing */
 @media (max-width: 1400px) {
   #toolbar {
     gap: 6px;

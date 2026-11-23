@@ -1,63 +1,33 @@
-/*
- * textboxes.js
- * The text boxes you write in.
- *
- * Each box in page.textBoxes looks like:
- *   { id, x, y, width, html }
- * x, y and width are canvas positions (not screen pixels), so they stay
- * correct at any zoom level. html is what you typed.
- *
- * On screen, each box is built like this:
- *   <div class="note">
- *     <div class="note-handle">    drag to move, click to select
- *     <div class="note-content">   the text you type (contenteditable)
- *     <div class="note-resize">    drag to change the width
- *   </div>
- *
- * Behavior:
- *   - Clicking empty space creates a box (canvas.js detects the click).
- *   - A box with no text deletes itself when you click away
- *     (unless it holds a table or checklist).
- *   - Escape stops typing.
- *   - Click a box's handle to select it, then press Delete or Backspace to remove it.
- */
-
 import { makeId } from './storage.js';
 
-const DEFAULT_WIDTH = 260; // width of a new box
-const MIN_WIDTH = 60;      // narrowest a box can be resized to
-const DRAG_TOLERANCE = 3;  // pixels the mouse can move before a click counts as a drag
+const DEFAULT_WIDTH = 260;
+const MIN_WIDTH = 60;
+const DRAG_TOLERANCE = 3; // pixels the mouse can move before a click becomes a drag
 
 // A new box is shifted by this much so the text cursor lands where you clicked
 const CLICK_OFFSET_X = 4;
 const CLICK_OFFSET_Y = 14;
 
 export function setupTextBoxes({ world, page: firstPage, getZoom, isTyping, onChange }) {
-  const elements = new Map(); // box id -> its .note element
-  let page = null;            // the page on screen. Replaced by showPage when you open another page.
+  const elements = new Map();
+  let page = null;
   let selectedId = null;
 
   showPage(firstPage);
 
-  // ---------- Showing a page ----------
-
-  /** Clears the canvas and shows the boxes of `newPage` instead. */
   function showPage(newPage) {
     for (const note of elements.values()) note.remove();
     elements.clear();
     selectedId = null;
     page = newPage;
 
-    // Draw the saved boxes, then clean up any empty ones left over from last time
     for (const box of page.textBoxes) addToScreen(box);
+    // Clean up any empty boxes left over from last time
     for (const box of [...page.textBoxes]) {
       if (isEmpty(elements.get(box.id))) removeBox(box.id);
     }
   }
 
-  // ---------- Creating and removing ----------
-
-  /** Creates a new, empty box at a canvas position and puts the text cursor in it. */
   function createAt(x, y) {
     const box = {
       id: makeId(),
@@ -72,7 +42,6 @@ export function setupTextBoxes({ world, page: firstPage, getZoom, isTyping, onCh
     // No save yet. The box gets saved once you type something.
   }
 
-  /** Builds the HTML for a box, adds it to the canvas, and hooks up its events. */
   function addToScreen(box) {
     const note = document.createElement('div');
     note.className = 'note';
@@ -96,7 +65,6 @@ export function setupTextBoxes({ world, page: firstPage, getZoom, isTyping, onCh
     elements.set(box.id, note);
     placeOnScreen(note, box);
 
-    // Typing
     content.addEventListener('input', () => {
       box.html = content.innerHTML;
       onChange();
@@ -124,7 +92,7 @@ export function setupTextBoxes({ world, page: firstPage, getZoom, isTyping, onCh
       document.execCommand('insertText', false, text);
     });
 
-    // Moving and resizing. Blocking mousedown keeps the text cursor where it is.
+    // Blocking mousedown keeps the text cursor where it is
     handle.addEventListener('mousedown', (event) => event.preventDefault());
     resizer.addEventListener('mousedown', (event) => event.preventDefault());
     handle.addEventListener('pointerdown', (event) => startDrag(event, box, note, 'move'));
@@ -140,9 +108,6 @@ export function setupTextBoxes({ world, page: firstPage, getZoom, isTyping, onCh
     if (selectedId === id) selectedId = null;
   }
 
-  // ---------- Moving and resizing ----------
-
-  /** mode is 'move' (dragging the handle) or 'resize' (dragging the right edge). */
   function startDrag(event, box, note, mode) {
     if (event.button !== 0) return;
     event.stopPropagation();
@@ -185,9 +150,6 @@ export function setupTextBoxes({ world, page: firstPage, getZoom, isTyping, onCh
     grip.addEventListener('pointercancel', onEnd);
   }
 
-  // ---------- Selecting ----------
-
-  /** Highlights one box, or clears the highlight when id is null. */
   function select(id) {
     elements.get(selectedId)?.classList.remove('selected');
     selectedId = null;
@@ -202,7 +164,6 @@ export function setupTextBoxes({ world, page: firstPage, getZoom, isTyping, onCh
     selectedId = id;
   }
 
-  // Delete or Backspace removes the selected box. Escape deselects it.
   document.addEventListener('keydown', (event) => {
     if (!selectedId || isTyping()) return;
     if (event.key === 'Delete' || event.key === 'Backspace') {
@@ -214,12 +175,9 @@ export function setupTextBoxes({ world, page: firstPage, getZoom, isTyping, onCh
     }
   });
 
-  // Clicking anywhere outside a box deselects it
   document.addEventListener('pointerdown', (event) => {
     if (!event.target.closest('.note')) select(null);
   });
-
-  // ---------- What other files can use ----------
 
   return { createAt, showPage };
 }
@@ -230,7 +188,6 @@ function placeOnScreen(note, box) {
   note.style.width = `${box.width}px`;
 }
 
-/** A box counts as empty if it has no text, unless it holds a table or checklist. */
 function isEmpty(note) {
   const content = note.querySelector('.note-content');
   return content.textContent.trim() === '' && !content.querySelector('table, .checklist');

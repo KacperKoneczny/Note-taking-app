@@ -1,20 +1,14 @@
-/*
- * canvas.css
- * The infinite canvas you pan and zoom (see js/canvas.js).
- */
-
 #viewport {
   position: fixed;
   top: var(--toolbar-height);
-  left: var(--sidebar-width); /* starts to the right of the sidebar */
+  left: var(--sidebar-width);
   right: 0;
   bottom: 0;
   overflow: hidden;
-  cursor: text;      /* hints that you can click anywhere to write */
+  cursor: text;
   user-select: none; /* dragging empty space pans instead of selecting text */
 }
 
-/* Holding Space or dragging shows a hand cursor everywhere, even over notes */
 #viewport.space-held,
 #viewport.space-held * {
   cursor: grab !important;

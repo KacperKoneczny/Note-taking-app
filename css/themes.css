@@ -1,23 +1,16 @@
-/*
- * themes.css
- * Colors, fonts and sizes for the whole app. Change them here.
- * Dark mode (:root) is the default. Light mode (:root[data-theme="light"])
- * overrides the colors. The ☀ / ☾ button switches between them (see js/theme.js).
- */
-
 :root {
-  color-scheme: dark;         /* tells the browser to draw its own controls dark */
-  --bg: #1e1f22;              /* canvas background */
+  color-scheme: dark;
+  --bg: #1e1f22;
   --toolbar-bg: #2b2d31;
-  --toolbar-border: #3a3c42;  /* also the line between the sidebar and the canvas */
+  --toolbar-border: #3a3c42; /* also the line between the sidebar and the canvas */
   --sidebar-bg: #25262a;
-  --text: #e3e3e3;            /* note text */
-  --muted: #9a9ca3;           /* secondary text, like "Saved" */
-  --accent: #5b8cff;          /* selected box outline, active buttons, ticked checkboxes */
+  --text: #e3e3e3;
+  --muted: #9a9ca3;
+  --accent: #5b8cff;         /* selected box outline, active buttons, ticked checkboxes */
   --error: #ff6b6b;
   --button-bg: #383a40;
   --button-hover: #45474e;
-  --button-active: #4a5a85;   /* a toolbar button whose formatting is on */
+  --button-active: #4a5a85;
 
   --note-hover-outline: rgba(255, 255, 255, 0.12);
   --note-edit-outline: rgba(255, 255, 255, 0.25);
@@ -26,9 +19,8 @@
   --table-border: rgba(255, 255, 255, 0.25);
   --popover-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
 
-  /* Named colors for text. Each name needs a shade here AND in light mode below.
-     To add a color, also add its name to COLOR_NAMES in js/colors.js,
-     and give it a --highlight- and --pen- shade too. */
+  /* Each color name needs a --text-, --highlight- and --pen- shade here AND in
+     light mode below, and the name must be in COLOR_NAMES in js/colors.js */
   --text-red: #ff7b72;
   --text-orange: #ffa657;
   --text-yellow: #f2cc60;
@@ -36,7 +28,6 @@
   --text-blue: #79c0ff;
   --text-purple: #d2a8ff;
 
-  /* Named colors for highlights */
   --highlight-red: rgba(255, 123, 114, 0.35);
   --highlight-orange: rgba(255, 166, 87, 0.35);
   --highlight-yellow: rgba(242, 204, 96, 0.35);
@@ -44,7 +35,6 @@
   --highlight-blue: rgba(121, 192, 255, 0.3);
   --highlight-purple: rgba(210, 168, 255, 0.35);
 
-  /* Named colors for drawing (see js/drawing.js). "default" is white in dark mode, black in light mode. */
   --pen-default: #ececec;
   --pen-red: #ff7b72;
   --pen-orange: #ffa657;

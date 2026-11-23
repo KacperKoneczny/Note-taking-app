@@ -1,36 +1,17 @@
-/*
- * pages.js
- * The pages sidebar on the left, and the page name in the toolbar.
- *
- *   Click a page            open it
- *   Double-click a name     rename it (the name in the toolbar works too).
- *                           Enter or clicking away saves, Escape cancels.
- *   Drag a page             move it up or down the list
- *   ✕ (shown on hover)      delete the page, after asking first
- *   + New page              adds an empty page at the bottom and opens it
- *   ☰ in the toolbar        hides or shows the sidebar. It always starts open.
- *
- * Pages are listed in the order you made them, until you drag them around.
- * storage.js saves the list as [{ id, name }, ...].
- *
- * app.js owns the page that's on screen. This file asks it for the open page
- * (getOpenPage), to save it (saveOpenPage) and to show another one (showPage).
- */
-
 import {
   createEmptyPage, loadPage, savePage, deletePage as deletePageData,
   loadPageList, savePageList,
 } from './storage.js';
 
-const MAX_NAME_LENGTH = 100; // longest page name, in characters
-const DRAG_TOLERANCE = 4;    // pixels the mouse can move before a click counts as a drag
+const MAX_NAME_LENGTH = 100;
+const DRAG_TOLERANCE = 4; // pixels the mouse can move before a click becomes a drag
 
 export function setupPages({
   toggleButton, pageList, newPageButton, nameLabel,
   getOpenPage, saveOpenPage, showPage, onSaveError,
 }) {
-  const pages = loadPageList(); // [{ id, name }] in sidebar order
-  let ignoreClick = false;      // true for a moment after a drag, so letting go doesn't also open the page
+  const pages = loadPageList();
+  let ignoreClick = false; // true for a moment after a drag, so letting go doesn't also open the page
 
   // The open page must always be in the list
   const firstPage = getOpenPage();
@@ -48,22 +29,17 @@ export function setupPages({
   newPageButton.addEventListener('click', addPage);
   nameLabel.addEventListener('dblclick', () => editName(nameLabel, getOpenPage().id));
 
-  // ---------- Showing the list ----------
-
-  /** Shows or hides the sidebar. Not saved: the app always opens with it showing. */
   function setSidebarOpen(open) {
     document.body.classList.toggle('sidebar-closed', !open);
     toggleButton.title = open ? 'Hide pages' : 'Show pages';
     toggleButton.setAttribute('aria-expanded', String(open));
   }
 
-  /** Rebuilds the list in the sidebar from `pages`. */
   function render() {
     pageList.replaceChildren(...pages.map(buildItem));
     highlightOpenPage();
   }
 
-  /** Builds one row of the list: the page name, and a delete button. */
   function buildItem(entry) {
     const item = document.createElement('li');
     item.className = 'page-item';
@@ -89,14 +65,12 @@ export function setupPages({
     return item;
   }
 
-  /** Writes a page's name into its row in the list. */
   function showName(item, name) {
     const button = item.querySelector('.page-item-name');
     button.textContent = name;
     button.title = `${name}\nClick to open, double-click to rename, drag to move`;
   }
 
-  /** Marks the open page in the list, and shows its name in the toolbar. */
   function highlightOpenPage() {
     const openId = getOpenPage().id;
     for (const item of pageList.children) {
@@ -109,9 +83,6 @@ export function setupPages({
     nameLabel.title = `${name} (double-click to rename)`;
   }
 
-  // ---------- Opening, adding and deleting ----------
-
-  /** Saves the open page, then shows page `id` instead. */
   function openPage(id) {
     if (ignoreClick || id === getOpenPage().id) return;
     stopTyping();
@@ -127,7 +98,6 @@ export function setupPages({
     highlightOpenPage();
   }
 
-  /** Adds an empty page at the bottom of the list and opens it. */
   function addPage() {
     stopTyping();
     if (!saveOpenPage()) return;
@@ -136,7 +106,6 @@ export function setupPages({
     render();
   }
 
-  /** Makes an empty page, adds it to the list and saves it. */
   function makeNewPage() {
     const page = createEmptyPage();
     pages.push({ id: page.id, name: page.name });
@@ -149,7 +118,6 @@ export function setupPages({
     return page;
   }
 
-  /** Deletes page `id` after asking. If it was open, opens a neighbor (or a new empty page). */
   function removePage(id) {
     const entry = findEntry(id);
     if (!entry || !confirm(`Delete "${entry.name}"? This can't be undone.`)) return;
@@ -161,8 +129,7 @@ export function setupPages({
     deletePageData(id);
 
     if (wasOpen) {
-      // Open the page that was below it, or above it if it was at the bottom.
-      // showPage drops any save still waiting for the deleted page.
+      // showPage drops any save still waiting for the deleted page, so it doesn't come back
       const next = pages[index] ?? pages[index - 1];
       showPage((next && loadPage(next.id)) || makeNewPage());
     }
@@ -170,12 +137,6 @@ export function setupPages({
     render();
   }
 
-  // ---------- Renaming ----------
-
-  /**
-   * Swaps a page name (in the list or the toolbar) for a text field so you can
-   * type a new one. Enter or clicking away saves it, Escape cancels.
-   */
   function editName(label, id) {
     const entry = findEntry(id);
     if (!entry) return;
@@ -214,7 +175,6 @@ export function setupPages({
     input.select();
   }
 
-  /** Renames a page. An empty name keeps the old one. */
   function renamePage(id, typedName) {
     const entry = findEntry(id);
     const name = typedName.trim().slice(0, MAX_NAME_LENGTH);
@@ -245,9 +205,6 @@ export function setupPages({
     highlightOpenPage();
   }
 
-  // ---------- Dragging to reorder ----------
-
-  /** Starts watching the mouse after pressing on a page. Moving far enough starts a drag. */
   function startReorder(event, item) {
     if (event.button !== 0 || event.target.closest('.page-item-delete, input')) return;
     const startX = event.clientX;
@@ -263,7 +220,6 @@ export function setupPages({
         document.body.classList.add('reordering');
       }
 
-      // Put the page in front of the first page whose middle is below the mouse
       const others = [...pageList.children].filter((li) => li !== item);
       const below = others.find((li) => {
         const rect = li.getBoundingClientRect();
@@ -302,8 +258,6 @@ export function setupPages({
     window.addEventListener('pointercancel', onEnd);
   }
 
-  // ---------- Helpers ----------
-
   function findEntry(id) {
     return pages.find((entry) => entry.id === id);
   }
@@ -318,7 +272,7 @@ export function setupPages({
   }
 }
 
-/** Stops typing (in a text box or a name field), so its changes are finished before switching pages. */
+// Finishes a rename, or lets an empty text box delete itself, before the page is saved
 function stopTyping() {
   document.activeElement?.blur();
 }

@@ -1,14 +1,3 @@
-/*
- * pages.css
- * Everything for pages (see js/pages.js): the sidebar on the left, the page
- * name in the toolbar, and the text field for renaming a page.
- * The ☰ button hides the sidebar by adding class="sidebar-closed" to <body>.
- */
-
-/* ==========================================================
-   Page name in the toolbar, and renaming
-   ========================================================== */
-/* The open page's name. If there isn't room, it's cut off with "…" (hover to see the full name). */
 #page-name {
   min-width: 0;
   padding: 4px 8px;
@@ -23,7 +12,6 @@
   display: none;
 }
 
-/* The text field that appears while you rename a page (in the toolbar or the sidebar) */
 .rename-input {
   min-width: 0;
   height: 28px;
@@ -45,9 +33,6 @@
   width: 240px;
 }
 
-/* ==========================================================
-   Sidebar
-   ========================================================== */
 #sidebar {
   position: fixed;
   top: var(--toolbar-height);
@@ -105,7 +90,6 @@ body.sidebar-closed #sidebar {
   overflow-y: auto;
 }
 
-/* One page in the list */
 .page-item {
   display: flex;
   align-items: center;
@@ -117,12 +101,10 @@ body.sidebar-closed #sidebar {
   background: var(--button-hover);
 }
 
-/* The open page */
 .page-item.current {
   background: var(--button-active);
 }
 
-/* While dragging a page up or down the list */
 .page-item.dragging {
   opacity: 0.7;
   outline: 1px dashed var(--accent);
@@ -159,7 +141,6 @@ body.reordering * {
   margin: 1px 2px;
 }
 
-/* The ✕ button only shows while hovering over the page */
 .page-item-delete {
   flex-shrink: 0;
   width: 24px;
@@ -186,7 +167,6 @@ body.reordering * {
   color: var(--error);
 }
 
-/* No ✕ while renaming or dragging */
 .page-item:has(.rename-input) .page-item-delete,
 body.reordering .page-item-delete {
   visibility: hidden;

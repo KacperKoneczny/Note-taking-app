@@ -1,11 +1,10 @@
 <!DOCTYPE html>
-<!-- data-theme="dark": the app always opens in dark mode (see js/theme.js) -->
 <html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Freeform Notes</title>
-  <!-- Styles, one file per part of the app. Keep themes.css first: the others use its colors. -->
+  <!-- Keep themes.css first: the other styles use its colors -->
   <link rel="stylesheet" href="css/themes.css">
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/toolbar.css">
@@ -17,17 +16,13 @@
   <link rel="stylesheet" href="css/drawing.css">
 </head>
 <body>
-  <!-- Fixed bar across the top -->
   <header id="toolbar">
     <button type="button" id="sidebar-toggle" title="Hide pages" aria-controls="sidebar" aria-expanded="true">☰</button>
     <span class="app-title">Freeform Notes</span>
 
-    <!-- Draw mode on/off (D key, see js/drawing.js). On narrow windows only the ✎ shows. -->
     <button type="button" id="draw-toggle" title="Draw (D)" aria-pressed="false">✎<span class="button-label"> Draw</span></button>
     <span class="toolbar-divider"></span>
 
-    <!-- Pen tools: only shown in Draw mode, in place of the formatting buttons.
-         The color and size buttons are added by js/drawing.js. -->
     <div class="toolbar-group" id="draw-tools" aria-label="Pen tools">
       <button type="button" data-tool="pen" title="Pen">Pen</button>
       <button type="button" data-tool="eraser" title="Eraser: drag across a line to remove it">Eraser</button>
@@ -37,8 +32,6 @@
       <div class="pen-sizes" id="pen-sizes"></div>
     </div>
 
-    <!-- Formatting: works on the text box you're typing in, greyed out otherwise.
-         data-action names are wired up in js/toolbar.js. -->
     <div class="toolbar-group disabled" id="format-tools">
       <button type="button" data-action="bold" title="Bold (Cmd+B)"><b>B</b></button>
       <button type="button" data-action="italic" title="Italic (Cmd+I)"><i>I</i></button>
@@ -53,7 +46,6 @@
 
       <span class="toolbar-divider"></span>
 
-      <!-- Text size: select text, then type a size and press Enter, or use − / + (see js/textsize.js) -->
       <div class="text-size">
         <button type="button" data-action="textSmaller" title="Smaller text (Cmd+Shift+,)">−</button>
         <input type="number" id="text-size" aria-label="Text size"
@@ -90,7 +82,6 @@
       </div>
     </div>
 
-    <!-- Only shown while the text cursor is inside a table -->
     <div class="toolbar-group" id="table-tools" hidden>
       <span class="toolbar-divider"></span>
       <button type="button" data-action="addRow" title="Add a row below">+ Row</button>
@@ -100,7 +91,6 @@
       <button type="button" data-action="deleteTable" title="Delete the whole table">✕ Table</button>
     </div>
 
-    <!-- The open page's name, centered in the free space. Double-click to rename it (see js/pages.js). -->
     <div class="page-name-area">
       <span id="page-name"></span>
     </div>
@@ -116,7 +106,6 @@
     <span id="save-status" aria-live="polite"></span>
   </header>
 
-  <!-- Pages sidebar. Always starts open; ☰ in the toolbar hides it (see js/pages.js). -->
   <aside id="sidebar" aria-label="Pages">
     <div class="sidebar-header">
       <span class="sidebar-title">Pages</span>
@@ -125,10 +114,6 @@
     <ul id="page-list"></ul>
   </aside>
 
-  <!-- The visible area. Everything you write and draw lives inside #world,
-       which gets moved and scaled when you pan and zoom (see js/canvas.js).
-       Text boxes are added by js/textboxes.js. Lines you draw go in
-       #drawing-layer, which sits on top of the text (see js/drawing.js). -->
   <main id="viewport">
     <div id="world">
       <svg id="drawing-layer" aria-hidden="true"></svg>

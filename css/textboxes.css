@@ -1,9 +1,3 @@
-/*
- * textboxes.css
- * The text boxes you write in, with their move and resize handles
- * (see js/textboxes.js). Formatting inside them is in formatting.css.
- */
-
 .note {
   position: absolute;
   border-radius: 4px;
@@ -32,8 +26,8 @@
   user-select: text;
 }
 
-/* Move handle: a bar just above the box. The element is taller than the
-   visible bar so there's no gap between the box and the handle. */
+/* The move handle is taller than the bar you see, so there's no gap
+   between the box and the handle */
 .note-handle {
   position: absolute;
   left: 0;
@@ -60,7 +54,6 @@
   background: var(--handle-hover);
 }
 
-/* Resize handle: a strip along the right edge */
 .note-resize {
   position: absolute;
   top: 0;
@@ -83,7 +76,6 @@
   transition: opacity 0.12s;
 }
 
-/* Show both handles while hovering, typing in, or selecting a box */
 .note:hover .note-handle::before,
 .note:focus-within .note-handle::before,
 .note.selected .note-handle::before,
