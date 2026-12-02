@@ -10,6 +10,7 @@ import { setupLists } from './lists.js';
 import { setupTables } from './tables.js';
 import { setupTheme } from './theme.js';
 import { setupExport } from './export.js';
+import { setupChat } from './ai-chat.js';
 
 const SAVE_DELAY_MS = 500;
 const SAVE_ERROR = 'Not saved: browser storage is full or blocked';
@@ -192,6 +193,7 @@ showSavedStatus('');
 
 setupToolbar({ toolbar });
 setupTheme({ button: document.getElementById('theme-toggle') });
+setupChat();
 
 document.getElementById('zoom-in').addEventListener('click', () => canvas.zoomIn());
 document.getElementById('zoom-out').addEventListener('click', () => canvas.zoomOut());

@@ -11,6 +11,18 @@ A note-taking page with no fixed layout: click anywhere on the canvas and start 
 
 Always use the same browser and the same address (usually `http://127.0.0.1:3000`). Notes are stored separately for each browser and each address, so notes saved on `:3000` won't show up on `:3001`.
 
+### Running it with the AI assistant (in progress)
+
+The AI needs a small local Python server, which keeps your OpenRouter key out of the browser.
+
+1. Create a virtual environment and install the packages: `python3 -m venv .venv`, then `.venv/bin/pip install -r requirements.txt`.
+2. Copy `.env.example` to `.env` and fill in your OpenRouter key and model names. `.env` is in `.gitignore`, so it's never committed.
+3. Run `.venv/bin/python server.py` and open `http://127.0.0.1:5001`.
+
+The server only listens on your own computer. Notes saved on the Live Preview address won't show up on `:5001` at first; use **Export JSON** there and **Import JSON** here to move pages across. To test the AI from the terminal: `.venv/bin/python ai.py "your question"`.
+
+Click the ✦ button in the bottom-right corner to open the AI chat. Type a question and press Enter. It remembers the last 12 messages, so you can ask follow-up questions; the conversation is cleared when you reload. Escape or × closes it. It can't see your notes yet. In Live Preview the button is there, but the chat explains that it needs `server.py`.
+
 ## Controls
 
 | Action | How |
@@ -148,6 +160,12 @@ The size box always shows the size of the text where the cursor is. Normal text 
 | `js/tables.js` | Inserting and editing tables |
 | `js/textsize.js` | The text size box |
 | `js/theme.js` | The dark/light mode switch |
+| `js/ai-chat.js` | The AI chat button in the bottom-right corner and its popup |
+| `css/ai-chat.css` | Styles for the AI chat button and popup |
+| `server.py` | Local server for the AI: serves the app on `127.0.0.1:5001` and passes questions to the AI |
+| `ai.py` | Sends questions to OpenRouter and handles slow, rate-limited or broken replies |
+| `requirements.txt` | Python packages the server needs |
+| `.env.example` | The settings `.env` needs (key and model names), without values |
 
 ## Common changes
 
