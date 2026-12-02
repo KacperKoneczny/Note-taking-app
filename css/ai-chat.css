@@ -133,6 +133,15 @@
   background: var(--button-bg);
 }
 
+.chat-msg--note {
+  align-self: center;
+  max-width: 100%;
+  padding: 2px 8px;
+  color: var(--muted);
+  font-size: 13px;
+  text-align: center;
+}
+
 .chat-msg--error {
   align-self: flex-start;
   border: 1px solid var(--error);
@@ -178,6 +187,7 @@
 
 .chat-form {
   display: flex;
+  align-items: flex-end; /* the Send button stays at the bottom as the box grows */
   gap: 8px;
   margin: 0;
   padding: 12px 16px;
@@ -187,14 +197,16 @@
 .chat-input {
   flex: 1;
   min-width: 0;
-  height: 40px;
-  padding: 0 12px;
+  height: 40px; /* ai-chat.js sets the height as you type, up to MAX_INPUT_HEIGHT */
+  padding: 9px 12px;
   border: 1px solid var(--toolbar-border);
   border-radius: 8px;
+  resize: none;
   background: var(--bg);
   color: var(--text);
   font: inherit;
   font-size: 15px;
+  line-height: 20px;
 }
 
 .chat-input:focus {
@@ -220,13 +232,12 @@
   cursor: pointer;
 }
 
-.chat-send:hover:not(:disabled) {
+.chat-send:hover {
   background: var(--chat-button-hover);
 }
 
-.chat-send:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
+.chat-send--stop svg {
+  fill: currentColor;
 }
 
 .chat-disclaimer {

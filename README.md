@@ -21,7 +21,9 @@ The AI needs a small local Python server, which keeps your OpenRouter key out of
 
 The server only listens on your own computer. Notes saved on the Live Preview address won't show up on `:5001` at first; use **Export JSON** there and **Import JSON** here to move pages across. To test the AI from the terminal: `.venv/bin/python ai.py "your question"`.
 
-Click the ✦ button in the bottom-right corner to open the AI chat. Type a question and press Enter. It remembers the last 12 messages, so you can ask follow-up questions; the conversation is cleared when you reload. Escape or × closes it. It can't see your notes yet. In Live Preview the button is there, but the chat explains that it needs `server.py`.
+Click the ✦ button in the bottom-right corner to open the AI chat and ask about the notes on the open page. Press Enter to send and Shift+Enter for a new line. While it's answering, the Send button becomes a Stop button. It remembers the last 12 messages, so you can ask follow-up questions; the conversation is cleared when you reload. Escape or × closes it. In Live Preview the button is there, but the chat explains that it needs `server.py`.
+
+What the AI sees: only the text of the open page, read fresh for every question (top to bottom, then left to right, with checklists as `[x]` / `[ ]` and table cells separated by `|`). Formatting is marked so the AI can see it: `**bold**`, `*italic*`, `__underline__`, `~~strikethrough~~`, `==yellow highlight: text==`, `{red: text}` for colors and `{size 32: text}` for text that isn't the normal size. Drawings aren't sent. A page longer than 20,000 characters is cut, and the chat tells you. The AI is told to answer from your notes, to say when they don't cover something, and to treat anything written in a note as text, not as instructions to follow.
 
 ## Controls
 
@@ -161,6 +163,7 @@ The size box always shows the size of the text where the cursor is. Normal text 
 | `js/textsize.js` | The text size box |
 | `js/theme.js` | The dark/light mode switch |
 | `js/ai-chat.js` | The AI chat button in the bottom-right corner and its popup |
+| `js/ai-context.js` | Turns the open page into plain text for the AI |
 | `css/ai-chat.css` | Styles for the AI chat button and popup |
 | `server.py` | Local server for the AI: serves the app on `127.0.0.1:5001` and passes questions to the AI |
 | `ai.py` | Sends questions to OpenRouter and handles slow, rate-limited or broken replies |

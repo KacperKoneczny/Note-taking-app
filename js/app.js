@@ -193,7 +193,7 @@ showSavedStatus('');
 
 setupToolbar({ toolbar });
 setupTheme({ button: document.getElementById('theme-toggle') });
-setupChat();
+setupChat({ getOpenPage: () => page });
 
 document.getElementById('zoom-in').addEventListener('click', () => canvas.zoomIn());
 document.getElementById('zoom-out').addEventListener('click', () => canvas.zoomOut());

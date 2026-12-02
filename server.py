@@ -40,7 +40,9 @@ app.config.update(
     # Signs the session cookie that holds the CSRF token. A new key each start just means an open
     # page needs reloading after a restart.
     SECRET_KEY=secrets.token_hex(32),
-    MAX_CONTENT_LENGTH=200_000,  # bytes. Bigger requests get a 413.
+    # bytes. Bigger requests get a 413. Fits 20,000 characters of notes plus 12 messages of 4,000,
+    # even when every character takes 3 bytes (as in most non-Latin scripts).
+    MAX_CONTENT_LENGTH=250_000,
     # Blocks DNS rebinding, where another website points its domain at 127.0.0.1 to read the page.
     TRUSTED_HOSTS=["127.0.0.1", "localhost"],
     SESSION_COOKIE_SAMESITE="Lax",
@@ -76,11 +78,14 @@ def js(name):
 def ask():
     data = request.get_json(silent=True)
     try:
-        messages = ai.check_messages(data.get("messages") if isinstance(data, dict) else None)
+        if not isinstance(data, dict):
+            data = {}
+        messages = ai.check_messages(data.get("messages"))
+        notes = ai.check_notes(data.get("notes"))
     except ValueError as exc:
         return error_response(str(exc), 400, "bad_input")
     try:
-        answer, model = ai.ask(messages)
+        answer, model = ai.ask(messages, notes)
     except AIError as exc:
         return error_response(exc.message, ERROR_STATUS[exc.kind], exc.kind)
     return jsonify({"answer": answer, "model": model})
