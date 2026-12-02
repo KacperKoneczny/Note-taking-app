@@ -5,8 +5,7 @@ const MAX_HISTORY = 12;          // must not be more than MAX_HISTORY in ai.py
 const MAX_MESSAGE_CHARS = 4000;  // same as MAX_MESSAGE_CHARS in ai.py
 // The server already gives up after 120 s (MAX_REQUEST_SECONDS in ai.py) and may retry once.
 const REQUEST_TIMEOUT_MS = 150000;
-const MAX_INPUT_HEIGHT = 120; // px, about 5 lines. Longer questions scroll inside the box.
-const GREETING = 'Hi! Ask me about the notes on this page.';
+const MAX_INPUT_HEIGHT = 146; // px, about 5 lines. Longer questions scroll inside the box.
 const CUT_NOTICE = 'This page is long, so only the first part of it was sent to the AI.';
 const STOPPED = 'Stopped.';
 const GENERIC_ERROR = 'Sorry, something went wrong. Please try again.';
@@ -50,7 +49,6 @@ export function setupChat({ getOpenPage }) {
 
   const history = []; // this visit's conversation, cleared on reload
   let request = null; // AbortController of the question waiting for an answer
-  let greeted = false;
   let typing = null;
   let cutNoticeShown = false;
 
@@ -186,10 +184,6 @@ export function setupChat({ getOpenPage }) {
     panel.hidden = false;
     toggle.setAttribute('aria-expanded', 'true');
     toggle.setAttribute('aria-label', 'Close AI chat');
-    if (!greeted) {
-      greeted = true;
-      addMessage('assistant', GREETING); // shown only, not sent to the AI
-    }
     input.focus();
   }
 
