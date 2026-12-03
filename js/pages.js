@@ -125,6 +125,21 @@ export function setupPages({
     return true;
   }
 
+  // A page made by the AI goes at the bottom of the list without opening, so the open page
+  // (and its undo history) stays as it is
+  function addPageInBackground(page) {
+    try {
+      savePage(page);
+    } catch (err) {
+      console.error('The new page could not be saved', err);
+      return false;
+    }
+    pages.push({ id: page.id, name: page.name });
+    saveList();
+    render();
+    return true;
+  }
+
   function makeNewPage() {
     const page = createEmptyPage();
     pages.push({ id: page.id, name: page.name });
@@ -294,7 +309,13 @@ export function setupPages({
     onStorageChange();
   }
 
-  return { addImportedPage };
+  return {
+    addImportedPage,
+    addPageInBackground,
+    openPage,
+    removePage,
+    hasPage: (id) => !!findEntry(id),
+  };
 }
 
 // Finishes a rename, or lets an empty text box delete itself, before the page is saved

@@ -11,6 +11,7 @@ import { setupTables } from './tables.js';
 import { setupTheme } from './theme.js';
 import { setupExport } from './export.js';
 import { setupChat } from './ai-chat.js';
+import { setupAiActions } from './ai-actions.js';
 
 const SAVE_DELAY_MS = 500;
 const SAVE_ERROR = 'Not saved: browser storage is full or blocked';
@@ -193,7 +194,23 @@ showSavedStatus('');
 
 setupToolbar({ toolbar });
 setupTheme({ button: document.getElementById('theme-toggle') });
-setupChat({ getOpenPage: () => page });
+const aiActions = setupAiActions({
+  textBoxes,
+  pages,
+  getOpenPage: () => page,
+  getContentArea,
+  getVisibleArea: canvas.visibleArea,
+  recordUndo: undoHistory.record,
+  undoIfLast: undoHistory.undoIfLast,
+  onChange: scheduleSave,
+});
+setupChat({
+  getOpenPage: () => page,
+  getPlaces: () => new Map(textBoxes.areas().map((area) => [area.id, area])),
+  getVisibleArea: canvas.visibleArea,
+  actions: aiActions,
+  pages,
+});
 
 document.getElementById('zoom-in').addEventListener('click', () => canvas.zoomIn());
 document.getElementById('zoom-out').addEventListener('click', () => canvas.zoomOut());

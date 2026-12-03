@@ -29,6 +29,14 @@ export function setupCanvas({
     };
   }
 
+  // The part of the page on screen, in canvas pixels
+  function visibleArea() {
+    const rect = viewport.getBoundingClientRect();
+    const topLeft = screenToWorld(rect.left, rect.top);
+    const bottomRight = screenToWorld(rect.right, rect.bottom);
+    return { left: topLeft.x, top: topLeft.y, right: bottomRight.x, bottom: bottomRight.y };
+  }
+
   function render() {
     world.style.transform = `translate(${view.x}px, ${view.y}px) scale(${view.zoom})`;
   }
@@ -191,6 +199,7 @@ export function setupCanvas({
   return {
     setView,
     screenToWorld,
+    visibleArea,
     getZoom: () => view.zoom,
     zoomIn: () => zoomAroundCenter(view.zoom * ZOOM_STEP),
     zoomOut: () => zoomAroundCenter(view.zoom / ZOOM_STEP),

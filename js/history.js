@@ -30,6 +30,14 @@ export function setupHistory({ isTyping, beforeUndo, onChange }) {
     onChange();
   }
 
+  // For the chat's Undo button: only while nothing else has happened since, so it can't undo
+  // something else by mistake
+  function undoIfLast(step) {
+    if (undoSteps.at(-1) !== step) return false;
+    undo();
+    return true;
+  }
+
   function clear() {
     undoSteps = [];
     redoSteps = [];
@@ -50,5 +58,5 @@ export function setupHistory({ isTyping, beforeUndo, onChange }) {
     else redo();
   });
 
-  return { record, undo, redo, clear };
+  return { record, undo, redo, undoIfLast, clear };
 }

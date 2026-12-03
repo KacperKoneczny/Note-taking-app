@@ -11,7 +11,7 @@ A note-taking page with no fixed layout: click anywhere on the canvas and start 
 
 Always use the same browser and the same address (usually `http://127.0.0.1:3000`). Notes are stored separately for each browser and each address, so notes saved on `:3000` won't show up on `:3001`.
 
-### Running it with the AI assistant (in progress)
+### Running it with the AI assistant
 
 The AI needs a small local Python server, which keeps your OpenRouter key out of the browser.
 
@@ -24,6 +24,14 @@ The server only listens on your own computer. Notes saved on the Live Preview ad
 Click the ✦ button in the bottom-right corner to open the AI chat and ask about the notes on the open page. Press Enter to send and Shift+Enter for a new line. While it's answering, the Send button becomes a Stop button. It remembers the last 12 messages, so you can ask follow-up questions; the conversation is cleared when you reload. Escape or × closes it. In Live Preview the button is there, but the chat explains that it needs `server.py`.
 
 What the AI sees: only the text of the open page, read fresh for every question (top to bottom, then left to right, with checklists as `[x]` / `[ ]` and table cells separated by `|`). Formatting is marked so the AI can see it: `**bold**`, `*italic*`, `__underline__`, `~~strikethrough~~`, `==yellow highlight: text==`, `{red: text}` for colors and `{size 32: text}` for text that isn't the normal size. Drawings aren't sent. A page longer than 20,000 characters is cut, and the chat tells you. The AI is told to answer from your notes, to say when they don't cover something, and to treat anything written in a note as text, not as instructions to follow.
+
+The AI can also change your notes when you ask it to, for example "make a checklist of the tasks on this page", "rewrite box 2 in bold", "delete the old idea" or "summarize this into a new page". It can add, rewrite, move and delete text boxes on the open page, and make new pages. Changes happen straight away, with no approval step:
+
+- It sees where every box is and its size, and picks a spot for a new box next to the notes it belongs with. If it gives no spot, or the spot would cover another box, the new box goes below everything else on the page.
+- Everything one answer changed on the page is a single undo step. Press **Undo** under the answer in the chat, or close the chat and press Cmd+Z (Ctrl+Z on Windows). The Undo button only works while nothing else has changed since then.
+- A new page goes at the bottom of the sidebar and doesn't open, so you stay on your page. The chat shows **Open** and **Delete** buttons for it, because Cmd+Z can't remove a page.
+- It writes text the same way it reads it (headings, lists, checklists, tables and the formatting marks above), and the app turns that into normal formatting. HTML from the AI is never put on the page: anything like `<script>` shows up as plain text.
+- If you open another page while it's answering, its changes to boxes are left out. A change pointing at a box that isn't there any more is skipped, and the chat says so.
 
 ## Controls
 
@@ -163,10 +171,11 @@ The size box always shows the size of the text where the cursor is. Normal text 
 | `js/textsize.js` | The text size box |
 | `js/theme.js` | The dark/light mode switch |
 | `js/ai-chat.js` | The AI chat button in the bottom-right corner and its popup |
-| `js/ai-context.js` | Turns the open page into plain text for the AI |
+| `js/ai-context.js` | Turns the open page into plain text for the AI, with each box's label and position |
+| `js/ai-actions.js` | Carries out the AI's changes (add, rewrite, move and delete boxes, new pages) as one undo step |
 | `css/ai-chat.css` | Styles for the AI chat button and popup |
 | `server.py` | Local server for the AI: serves the app on `127.0.0.1:5001` and passes questions to the AI |
-| `ai.py` | Sends questions to OpenRouter and handles slow, rate-limited or broken replies |
+| `ai.py` | Sends questions to OpenRouter, handles slow, rate-limited or broken replies, and checks the changes the AI asks for |
 | `requirements.txt` | Python packages the server needs |
 | `.env.example` | The settings `.env` needs (key and model names), without values |
 
@@ -187,6 +196,7 @@ The size box always shows the size of the text where the cursor is. Normal text 
 - **Largest table in the picker:** `MAX_TABLE_ROWS` and `MAX_TABLE_COLUMNS` in `js/tables.js`.
 - **Smallest and largest text size:** `MIN_TEXT_SIZE` and `MAX_TEXT_SIZE` in `js/textsize.js`.
 - **New box width, smallest box width:** `DEFAULT_WIDTH` and `MIN_WIDTH` at the top of `js/textboxes.js`.
+- **AI changes:** `MAX_ACTIONS` (most changes per answer) and `MAX_ACTION_TEXT` in `ai.py`; `BOX_GAP` (space above a box put below everything) and `NEW_PAGE_BOX` (where a new page's text goes) at the top of `js/ai-actions.js`.
 - **Zoom limits and zoom speed:** `MIN_ZOOM`, `MAX_ZOOM`, `ZOOM_STEP` and `WHEEL_ZOOM_SPEED` at the top of `js/canvas.js`.
 - **How long to wait before saving:** `SAVE_DELAY_MS` in `js/app.js`.
 - **Adding a new style file:** add a `<link>` for it in `index.html`. Files lower in the list win when two rules clash, and `css/themes.css` must stay first because the others use its colors.

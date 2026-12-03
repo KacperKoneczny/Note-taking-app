@@ -82,13 +82,14 @@ def ask():
             data = {}
         messages = ai.check_messages(data.get("messages"))
         notes = ai.check_notes(data.get("notes"))
+        box_count = ai.check_box_count(data.get("boxCount"))
     except ValueError as exc:
         return error_response(str(exc), 400, "bad_input")
     try:
-        answer, model = ai.ask(messages, notes)
+        answer, actions, model = ai.ask(messages, notes, box_count)
     except AIError as exc:
         return error_response(exc.message, ERROR_STATUS[exc.kind], exc.kind)
-    return jsonify({"answer": answer, "model": model})
+    return jsonify({"answer": answer, "actions": actions, "model": model})
 
 
 @app.after_request

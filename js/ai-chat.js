@@ -9,6 +9,7 @@ const MAX_INPUT_HEIGHT = 146; // px, about 5 lines. Longer questions scroll insi
 const CUT_NOTICE = 'This page is long, so only the first part of it was sent to the AI.';
 const STOPPED = 'Stopped.';
 const GENERIC_ERROR = 'Sorry, something went wrong. Please try again.';
+const UNDO_KEY = /Mac|iPhone|iPad/.test(navigator.platform) ? 'Cmd+Z' : 'Ctrl+Z';
 const NO_SERVER_ERROR =
   'The AI only works when the app is opened through server.py, at http://127.0.0.1:5001.';
 
@@ -19,7 +20,9 @@ const SEND_ICON =
 const STOP_ICON =
   '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="1"/></svg>';
 
-export function setupChat({ getOpenPage }) {
+// getPlaces: box id → { left, top, right, bottom } of each box on screen.
+// actions: js/ai-actions.js. pages: js/pages.js, for the Open and Delete buttons of new pages.
+export function setupChat({ getOpenPage, getPlaces, getVisibleArea, actions, pages }) {
   // server.py adds this tag. Without it (for example in Live Preview) there's no AI to talk to.
   const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content;
 
@@ -37,7 +40,7 @@ export function setupChat({ getOpenPage }) {
           autocomplete="off" maxlength="${MAX_MESSAGE_CHARS}"></textarea>
         <button type="submit" class="chat-send" aria-label="Send" title="Send (Enter)">${SEND_ICON}</button>
       </form>
-      <p class="chat-disclaimer">AI answers can be wrong. Your question and the open page are sent to OpenRouter.</p>
+      <p class="chat-disclaimer">The AI can be wrong, and can change this page. Your question and the open page are sent to OpenRouter.</p>
     </div>`);
 
   const toggle = document.getElementById('chat-toggle');
@@ -59,6 +62,63 @@ export function setupChat({ getOpenPage }) {
     msg.textContent = text; // never HTML: replies come from the model and could contain anything
     list.append(msg);
     list.scrollTop = list.scrollHeight;
+  }
+
+  function addNote(text, buttons = []) {
+    const msg = document.createElement('div');
+    msg.className = 'chat-msg chat-msg--note';
+    const label = document.createElement('span');
+    label.textContent = text;
+    msg.append(label);
+    for (const [name, onClick] of buttons) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'chat-note-button';
+      button.textContent = name;
+      button.addEventListener('click', () => onClick({ label, button, msg }));
+      msg.append(button);
+    }
+    list.append(msg);
+    list.scrollTop = list.scrollHeight;
+  }
+
+  function showChanges(result) {
+    const { added, changed, deleted } = result.done;
+    const parts = [
+      added && `added ${count(added, 'box', 'boxes')}`,
+      changed && `changed ${count(changed, 'box', 'boxes')}`,
+      deleted && `deleted ${count(deleted, 'box', 'boxes')}`,
+    ].filter(Boolean);
+    if (parts.length) {
+      const text = `${capitalize(parts.join(', '))}. Press Undo, or close the chat and press ${UNDO_KEY}.`;
+      addNote(text, [['Undo', ({ label, button }) => {
+        if (result.undo()) {
+          label.textContent = `Undid: ${parts.join(', ')}.`;
+        } else {
+          label.textContent = `Something else changed after this, so close the chat and use ${UNDO_KEY} instead.`;
+        }
+        button.remove();
+      }]]);
+    }
+    for (const made of result.newPages) {
+      addNote(`Made the page "${made.name}" at the bottom of the page list.`, [
+        ['Open', () => {
+          if (pages.hasPage(made.id)) pages.openPage(made.id);
+        }],
+        ['Delete', ({ label, msg }) => {
+          if (pages.hasPage(made.id)) pages.removePage(made.id);
+          if (pages.hasPage(made.id)) return; // cancelled
+          label.textContent = `Deleted the page "${made.name}".`;
+          msg.querySelectorAll('button').forEach((button) => button.remove());
+        }],
+      ]);
+    }
+    if (result.otherPage) {
+      addNote(`${count(result.otherPage, 'change was', 'changes were')} for the page you were on when you asked, so ${result.otherPage === 1 ? 'it was' : 'they were'} left out.`);
+    }
+    if (result.skipped) {
+      addNote(`${count(result.skipped, 'change', 'changes')} couldn't be made, for example because the box wasn't there any more.`);
+    }
   }
 
   function showTyping() {
@@ -98,7 +158,7 @@ export function setupChat({ getOpenPage }) {
   }
 
   // Throws an AbortError when Stop is pressed, or an Error with a message to show.
-  async function askServer(messages, notes, controller) {
+  async function askServer(messages, notes, boxCount, controller) {
     if (!csrfToken) throw new Error(NO_SERVER_ERROR);
     let timedOut = false;
     const timer = setTimeout(() => {
@@ -111,7 +171,7 @@ export function setupChat({ getOpenPage }) {
         res = await fetch(API_URL, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrfToken },
-          body: JSON.stringify({ messages, notes }),
+          body: JSON.stringify({ messages, notes, boxCount }),
           signal: controller.signal,
         });
       } catch (err) {
@@ -125,7 +185,7 @@ export function setupChat({ getOpenPage }) {
         return null;
       });
       if (typeof data?.answer !== 'string') throw new Error(GENERIC_ERROR);
-      return data.answer;
+      return { answer: data.answer, actions: Array.isArray(data.actions) ? data.actions : [] };
     } finally {
       clearTimeout(timer);
     }
@@ -145,7 +205,8 @@ export function setupChat({ getOpenPage }) {
     input.value = '';
     fitInput();
     // Read for every question, so the AI sees edits made since the last one
-    const notes = pageAsText(getOpenPage());
+    const page = getOpenPage();
+    const notes = pageAsText(page, getPlaces(), getVisibleArea());
     if (notes.cut && !cutNoticeShown) addMessage('note', CUT_NOTICE);
     cutNoticeShown = notes.cut;
 
@@ -154,10 +215,12 @@ export function setupChat({ getOpenPage }) {
     setWaiting(true);
     showTyping();
     try {
-      const answer = await askServer(history.slice(-MAX_HISTORY), notes.text, controller);
+      const reply = await askServer(history.slice(-MAX_HISTORY), notes.text, notes.labels.length, controller);
       hideTyping();
+      const answer = reply.answer.trim() || (reply.actions.length ? 'Done.' : GENERIC_ERROR);
       addMessage('assistant', answer);
       history.push({ role: 'assistant', content: answer.slice(0, MAX_MESSAGE_CHARS) });
+      if (reply.actions.length) showChanges(actions.apply(reply.actions, notes.labels, page.id));
     } catch (err) {
       hideTyping();
       history.pop(); // so a retry doesn't send the failed question twice (it stays on screen)
@@ -200,4 +263,12 @@ export function setupChat({ getOpenPage }) {
   panel.addEventListener('keydown', (event) => {
     if (event.key === 'Escape') closeChat();
   });
+}
+
+function count(n, one, many) {
+  return `${n} ${n === 1 ? one : many}`;
+}
+
+function capitalize(text) {
+  return text[0].toUpperCase() + text.slice(1);
 }

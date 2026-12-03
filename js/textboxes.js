@@ -1,7 +1,7 @@
 import { makeId } from './storage.js';
 
-const DEFAULT_WIDTH = 260;
-const MIN_WIDTH = 60;
+export const DEFAULT_WIDTH = 260;
+export const MIN_WIDTH = 60;
 const DRAG_TOLERANCE = 3; // pixels the mouse can move before a click becomes a drag
 
 // A new box is shifted by this much so the text cursor lands where you clicked
@@ -148,6 +148,20 @@ export function setupTextBoxes({ world, page: firstPage, getZoom, isTyping, onCh
     });
   }
 
+  // For changes made by the AI (js/ai-actions.js), which records its own undo step
+  function addBox(box) {
+    page.textBoxes.push(box);
+    addToScreen(box);
+  }
+
+  function updateBox(box, changes) {
+    Object.assign(box, changes);
+    const note = elements.get(box.id);
+    if (!note) return;
+    if ('html' in changes) note.querySelector('.note-content').innerHTML = box.html;
+    placeOnScreen(note, box);
+  }
+
   function moveTo(box, place) {
     Object.assign(box, place);
     const note = elements.get(box.id);
@@ -250,6 +264,7 @@ export function setupTextBoxes({ world, page: firstPage, getZoom, isTyping, onCh
   // In canvas pixels. Uses the boxes on screen, because a box's height depends on its text.
   function areas() {
     return [...elements.values()].map((note) => ({
+      id: note.dataset.id,
       left: note.offsetLeft,
       top: note.offsetTop,
       right: note.offsetLeft + note.offsetWidth,
@@ -257,7 +272,10 @@ export function setupTextBoxes({ world, page: firstPage, getZoom, isTyping, onCh
     }));
   }
 
-  return { createAt, showPage, finishDrag, areas };
+  return {
+    createAt, showPage, finishDrag, areas,
+    addBox, updateBox, removeBox, restoreBox: insertBox,
+  };
 }
 
 function placeOnScreen(note, box) {

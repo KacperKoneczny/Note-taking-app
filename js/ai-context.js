@@ -9,20 +9,34 @@ const HIGHLIGHT_COLOR = /^var\(--highlight-([a-z]+)\)$/;
 const PX_SIZE = /^(\d+(?:\.\d+)?)px$/;
 const PLAIN = withKey({});
 
-// Returns { text, cut }. Boxes are in reading order (top to bottom, then left to right) and
-// labelled [box 1], [box 2]… so answers can point at them. Drawings are left out.
-export function pageAsText(page) {
+// Returns { text, cut, labels }. Boxes are in reading order (top to bottom, then left to right)
+// and labelled [box 1], [box 2]… with where they are, so answers and changes can point at them.
+// labels[n - 1] is the id of [box n]. Drawings are left out.
+// places: box id → { left, top, right, bottom } on screen, because a box's height depends on its
+// text. visible: the part of the page on screen, in the same canvas pixels.
+export function pageAsText(page, places = new Map(), visible = null) {
   const boxes = [...page.textBoxes].sort((a, b) => a.y - b.y || a.x - b.x);
   const parts = [`Page name: ${page.name}`];
-  let label = 0;
+  if (visible) {
+    parts.push(`Visible on screen: x ${Math.round(visible.left)} to ${Math.round(visible.right)}, `
+      + `y ${Math.round(visible.top)} to ${Math.round(visible.bottom)}`);
+  }
+  const labels = [];
   for (const box of boxes) {
     const text = htmlAsText(box.html);
-    if (text) parts.push(`[box ${++label}]\n${text}`);
+    if (!text) continue;
+    labels.push(box.id);
+    parts.push(`[box ${labels.length}] ${placeText(box, places.get(box.id))}\n${text}`);
   }
-  if (!label) parts.push('(This page has no text yet.)');
+  if (!labels.length) parts.push('(This page has no text yet.)');
   const text = parts.join('\n\n');
-  if (text.length <= MAX_NOTES_CHARS) return { text, cut: false };
-  return { text: text.slice(0, MAX_NOTES_CHARS - CUT_MARK.length) + CUT_MARK, cut: true };
+  if (text.length <= MAX_NOTES_CHARS) return { text, cut: false, labels };
+  return { text: text.slice(0, MAX_NOTES_CHARS - CUT_MARK.length) + CUT_MARK, cut: true, labels };
+}
+
+function placeText(box, place) {
+  const height = place ? `, height ${Math.round(place.bottom - place.top)}` : '';
+  return `x ${Math.round(box.x)}, y ${Math.round(box.y)}, width ${Math.round(box.width)}${height}`;
 }
 
 function htmlAsText(html) {
