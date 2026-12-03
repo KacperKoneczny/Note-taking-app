@@ -19,7 +19,25 @@ The AI needs a small local Python server, which keeps your OpenRouter key out of
 2. Copy `.env.example` to `.env` and fill in your OpenRouter key and model names. `.env` is in `.gitignore`, so it's never committed.
 3. Run `.venv/bin/python server.py` and open `http://127.0.0.1:5001`.
 
-The server only listens on your own computer. Notes saved on the Live Preview address won't show up on `:5001` at first; use **Export JSON** there and **Import JSON** here to move pages across. To test the AI from the terminal: `.venv/bin/python ai.py "your question"`.
+**Mac (Terminal)**
+
+```bash
+python3 -m venv .venv
+.venv/bin/pip install -r requirements.txt
+cp .env.example .env
+.venv/bin/python server.py
+```
+
+**Windows (PowerShell)**
+
+```powershell
+py -m venv .venv
+.venv\Scripts\pip install -r requirements.txt
+Copy-Item .env.example .env
+.venv\Scripts\python server.py
+```
+
+The server only listens on your own computer. Notes saved on the Live Preview address won't show up on `:5001` at first; use **Export JSON** there and **Import JSON** here to move pages across. To test the AI from the terminal: `.venv/bin/python ai.py "your question"` (Windows: `.venv\Scripts\python ai.py "your question"`).
 
 Click the ✦ button in the bottom-right corner to open the AI chat and ask about the notes on the open page. Press Enter to send and Shift+Enter for a new line. While it's answering, the Send button becomes a Stop button. It remembers the last 12 messages, so you can ask follow-up questions. **New chat** in the chat's header starts a new conversation, and the ☰ button next to the title lists the chats on the open page so you can go back to an earlier one. Opening another page (including a new or imported one) starts a new chat; that page's earlier chats are in its ☰ list. Chats are kept until you reload. Escape or × closes it. In Live Preview the button is there, but the chat explains that it needs `server.py`.
 

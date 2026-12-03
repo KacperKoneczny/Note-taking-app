@@ -4,3 +4,5 @@ README.md
 .env
 .venv/
 __pycache__/
+Thumbs.db
+desktop.ini

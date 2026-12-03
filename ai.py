@@ -428,7 +428,15 @@ def ask(messages, notes="", box_count=0):
     raise error
 
 
+def use_utf8_output(streams=None):
+    """Print UTF-8 even when Windows redirects output to a file or pipe in its own code page."""
+    for stream in streams if streams is not None else (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors=stream.errors)
+
+
 if __name__ == "__main__":
+    use_utf8_output()
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
     load_dotenv(Path(__file__).resolve().parent / ".env", override=True)
     try:
