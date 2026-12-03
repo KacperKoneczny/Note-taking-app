@@ -21,12 +21,8 @@
   --table-border: rgba(255, 255, 255, 0.25);
   --popover-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
   --error-bg: rgba(255, 107, 107, 0.12);
-  --chat-button-bg: #3d5fb8; /* AI chat button, header and Send button */
-  --chat-button-hover: #4a6fcf;
-  --chat-button-text: #ffffff;
-  --chat-user-bg: #3d5fb8;   /* your messages in the chat */
-  --chat-user-text: #ffffff;
-  --chat-border: #4a4c53;
+  --chat-user-bg: var(--button-active); /* your messages and the Send button in the AI chat */
+  --chat-user-hover: #56689a;
 
   /* Each color name needs a --text-, --highlight- and --pen- shade here AND in
      light mode below, and the name must be in COLOR_NAMES in js/colors.js */
@@ -82,12 +78,8 @@
   --table-border: rgba(0, 0, 0, 0.25);
   --popover-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
   --error-bg: #fde8e7;
-  --chat-button-bg: #2f6fed;
-  --chat-button-hover: #2259c9;
-  --chat-button-text: #ffffff;
-  --chat-user-bg: #2f6fed;
-  --chat-user-text: #ffffff;
-  --chat-border: #c9c9c9;
+  --chat-user-bg: var(--button-active);
+  --chat-user-hover: #b5c9f7;
 
   --text-red: #cf222e;
   --text-orange: #bc4c00;
