@@ -29,6 +29,7 @@ rememberOpenPage(page.id);
 
 let saveTimer = null;
 let storagePercent = 0;
+let chat = null; // set up last, after the first page is shown
 
 function scheduleSave() {
   clearTimeout(saveTimer);
@@ -158,6 +159,7 @@ function showPage(newPage) {
   undoHistory.clear(); // undo steps belong to the old page
   canvas.setView(page.view);
   updateZoomLabel();
+  chat?.pageOpened();
 }
 
 function getContentArea() {
@@ -204,7 +206,7 @@ const aiActions = setupAiActions({
   undoIfLast: undoHistory.undoIfLast,
   onChange: scheduleSave,
 });
-setupChat({
+chat = setupChat({
   getOpenPage: () => page,
   getPlaces: () => new Map(textBoxes.areas().map((area) => [area.id, area])),
   getVisibleArea: canvas.visibleArea,

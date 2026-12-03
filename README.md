@@ -21,7 +21,7 @@ The AI needs a small local Python server, which keeps your OpenRouter key out of
 
 The server only listens on your own computer. Notes saved on the Live Preview address won't show up on `:5001` at first; use **Export JSON** there and **Import JSON** here to move pages across. To test the AI from the terminal: `.venv/bin/python ai.py "your question"`.
 
-Click the ✦ button in the bottom-right corner to open the AI chat and ask about the notes on the open page. Press Enter to send and Shift+Enter for a new line. While it's answering, the Send button becomes a Stop button. It remembers the last 12 messages, so you can ask follow-up questions; the conversation is cleared when you reload. Escape or × closes it. In Live Preview the button is there, but the chat explains that it needs `server.py`.
+Click the ✦ button in the bottom-right corner to open the AI chat and ask about the notes on the open page. Press Enter to send and Shift+Enter for a new line. While it's answering, the Send button becomes a Stop button. It remembers the last 12 messages, so you can ask follow-up questions. **New chat** in the chat's header starts a new conversation, and the ☰ button next to the title lists the chats on the open page so you can go back to an earlier one. Opening another page (including a new or imported one) starts a new chat; that page's earlier chats are in its ☰ list. Chats are kept until you reload. Escape or × closes it. In Live Preview the button is there, but the chat explains that it needs `server.py`.
 
 What the AI sees: only the text of the open page, read fresh for every question (top to bottom, then left to right, with checklists as `[x]` / `[ ]` and table cells separated by `|`). Formatting is marked so the AI can see it: `**bold**`, `*italic*`, `__underline__`, `~~strikethrough~~`, `==yellow highlight: text==`, `{red: text}` for colors and `{size 32: text}` for text that isn't the normal size. Drawings aren't sent. A page longer than 20,000 characters is cut, and the chat tells you. The AI is told to answer from your notes, to say when they don't cover something, and to treat anything written in a note as text, not as instructions to follow.
 
@@ -31,7 +31,7 @@ The AI can also change your notes when you ask it to, for example "make a checkl
 - Everything one answer changed on the page is a single undo step. Press **Undo** under the answer in the chat, or close the chat and press Cmd+Z (Ctrl+Z on Windows). The Undo button only works while nothing else has changed since then.
 - A new page goes at the bottom of the sidebar and doesn't open, so you stay on your page. The chat shows **Open** and **Delete** buttons for it, because Cmd+Z can't remove a page.
 - It writes text the same way it reads it (headings, lists, checklists, tables and the formatting marks above), and the app turns that into normal formatting. HTML from the AI is never put on the page: anything like `<script>` shows up as plain text.
-- If you open another page while it's answering, its changes to boxes are left out. A change pointing at a box that isn't there any more is skipped, and the chat says so.
+- If you open another page while it's answering, the answer still goes into its chat, but its changes to boxes are left out. A change pointing at a box that isn't there any more is skipped, and the chat says so.
 
 ## Controls
 
